@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sky-warm: #FFF6E5;
+  --sky-cool: #BCE3F7;
+  --charcoal: #2B2927;
+  --terracotta: #B84A39;
+  --mustard: #F6C343;
+  --clay-cream: #F4E9D8;
+  --clay-brown: #8C6249;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(125deg, #FFF6E5 0%, #FDF2DF 36%, #DCF0FA 72%, #BCE3F7 100%);
+  color: #2B2927;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sunlit sky backdrop for the 3D viewport */
+.sky-backdrop {
+  background: linear-gradient(122deg, #FFF6E5 0%, #FEF3DF 38%, #DFF0FA 74%, #BCE3F7 100%);
+}
+
+/* Physical notched train ticket using radial-gradient mask */
+.ticket-notched {
+  position: relative;
+  background: #FFFFFF;
+  border-radius: 14px;
+  box-shadow:
+    0 22px 45px -12px rgba(43, 41, 39, 0.16),
+    0 6px 16px -4px rgba(43, 41, 39, 0.08);
+  -webkit-mask-image:
+    radial-gradient(circle 10px at 0% 34%, transparent 9.5px, #000 10px),
+    radial-gradient(circle 10px at 100% 34%, transparent 9.5px, #000 10px),
+    radial-gradient(circle 10px at 0% 62%, transparent 9.5px, #000 10px),
+    radial-gradient(circle 10px at 100% 62%, transparent 9.5px, #000 10px);
+  -webkit-mask-composite: destination-in;
+  mask-image:
+    radial-gradient(circle 10px at 0% 34%, transparent 9.5px, #000 10px),
+    radial-gradient(circle 10px at 100% 34%, transparent 9.5px, #000 10px),
+    radial-gradient(circle 10px at 0% 62%, transparent 9.5px, #000 10px),
+    radial-gradient(circle 10px at 100% 62%, transparent 9.5px, #000 10px);
+  mask-composite: intersect;
+}
+
+/* Fallback clean border-dashed divider inside ticket */
+.ticket-divider {
+  border-top: 1.5px dashed rgba(43, 41, 39, 0.14);
+}
+
+/* Smooth fade/slide animations */
+@keyframes trainSlide {
+  0% {
+    transform: translateX(-10%);
+  }
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+.animate-train-loader {
+  animation: trainSlide 1.4s ease-in-out infinite alternate;
+}
+
+/* Hide default scrollbar slightly for cleaner cinematic feel */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 246, 229, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 98, 73, 0.35);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 74, 57, 0.6);
+}
