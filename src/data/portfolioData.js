@@ -6,8 +6,8 @@ export const PORTFOLIO_DATA = {
     location: 'Chennai, India (MAS)',
     email: 'Krishnakanth8511@gmail.com',
     linkedin: 'https://www.linkedin.com/in/krishna-kanth-48233a222',
-    resumeUrl: '/resume/KRISHNAKANTH-M-Resume.pdf',
-    profilePhoto: '/assets/profile/krishnakanth.png',
+    resumeUrl: './resume/KRISHNAKANTH-M-Resume.pdf',
+    profilePhoto: './assets/profile/krishnakanth.png',
     summary:
       'Multi-disciplinary designer with 2+ years of experience crafting user-centered interfaces, 3D motion systems, and high-craft visual identities. Blending engineering clarity with tactile storytelling — inspired by the rhythm of Chennai Central.',
     pillars: [
@@ -91,7 +91,7 @@ export const PORTFOLIO_DATA = {
       position: [-3, 1.2, -34],
       headline: 'VERTEX',
       subtitle: 'UX/UI • ENTERPRISE OPS',
-      thumbnail: '/assets/vertex/thumbnail.png',
+      thumbnail: './assets/vertex/thumbnail.png',
       caseStudyUrl:
         'https://kanthkrish2415-netizen.github.io/krishnakanthportfolioworks/vertex-case-study/index.html',
       description:
@@ -119,7 +119,7 @@ export const PORTFOLIO_DATA = {
       position: [16, 0.9, -53],
       headline: 'SMART CHEF',
       subtitle: 'UX/UI • CULINARY APP',
-      thumbnail: '/assets/food-app/thumbnail.png',
+      thumbnail: './assets/food-app/thumbnail.png',
       caseStudyUrl:
         'https://kanthkrish2415-netizen.github.io/krishnakanthportfolioworks/smart-chef-case-study/index.html',
       description:
@@ -192,7 +192,7 @@ export const PORTFOLIO_DATA = {
       badge: '01 SHOWREEL',
       title: '2025 Motion & 3D Design Showreel',
       tools: ['Blender', 'After Effects', 'Figma'],
-      videoUrl: '/assets/motion/showreel.mp4',
+      videoUrl: './assets/motion/showreel.mp4',
       description:
         'A curated montage of kinetic typography, 3D product renders, UI motion systems, and visual storytelling crafted over the last two years.',
     },
@@ -202,7 +202,7 @@ export const PORTFOLIO_DATA = {
       badge: '02 3D MOTION',
       title: '3D Landing Page Animation — Shopify Concept',
       tools: ['Blender', 'Cycles', 'After Effects'],
-      videoUrl: '/assets/motion/shopify_landing.mp4',
+      videoUrl: './assets/motion/shopify_landing.mp4',
       description:
         'Tactile 3D e-commerce hero choreography designed to elevate product storytelling with smooth camera sweeps and lighting transitions.',
     },
@@ -212,7 +212,7 @@ export const PORTFOLIO_DATA = {
       badge: '03 UI MOTION',
       title: 'Google Lens & Interactive UI Motion',
       tools: ['After Effects', 'Figma', 'Lottie'],
-      videoUrl: '/assets/motion/google-lens.mp4',
+      videoUrl: './assets/motion/google-lens.mp4',
       description:
         'Fluid micro-interactions, spatial transitions, and spring-driven interface choreography built for clarity and delight.',
     },
@@ -222,7 +222,7 @@ export const PORTFOLIO_DATA = {
       badge: '04 DOCUMENTARY',
       title: 'Documentary Style Visual Editing',
       tools: ['Premiere Pro', 'After Effects', 'Sound Design'],
-      videoUrl: '/assets/motion/comp_1_4.mp4',
+      videoUrl: './assets/motion/comp_1_4.mp4',
       description:
         'Narrative-driven pacing, layered archival graphics, and atmospheric sound design tailored for documentary and brand storytelling.',
     },
