@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -158,39 +158,70 @@ function EmuCoach({ isLead = false, wheelRefs, wheelStartIndex = 0 }) {
   );
 }
 
+const COACH_COUNT = 3;
+const CAR_SPACING_T = 0.0128;
+
 export default function Train({ curve, smoothProgressRef }) {
   const leadRef = useRef();
-  const trailRef = useRef();
+  const coachRefs = useRef([]);
   const wheelRefs = useRef([]);
-  const prevTRef = useRef(0.05);
+  const prevTRef = useRef(0.08);
   const lookTarget = new THREE.Vector3();
+  const [hasEngineCoach, setHasEngineCoach] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const checkFile = (url) =>
+      fetch(url, { method: 'HEAD' })
+        .then((res) => res.ok && !(res.headers.get('content-type') || '').includes('text/html'))
+        .catch(() => false);
+
+    Promise.all([
+      checkFile('./models/Engine.glb'),
+      checkFile('./models/Coach.glb'),
+    ]).then(([hasEng, hasCch]) => {
+      if (active && (hasEng || hasCch)) {
+        setHasEngineCoach(true);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useFrame((state, delta) => {
     const rawT = smoothProgressRef.current;
-    const leadT = THREE.MathUtils.clamp(0.05 + rawT * 0.91, 0.04, 0.96);
-    const trailT = THREE.MathUtils.clamp(leadT - 0.0185, 0.02, 0.94);
+    // Start lead engine slightly further along spline so all 3 trailing coaches sit cleanly on the track
+    const leadT = THREE.MathUtils.clamp(0.08 + rawT * 0.88, 0.08, 0.96);
 
     const velocity = (leadT - prevTRef.current) / Math.max(delta, 0.001);
     prevTRef.current = leadT;
 
     const bob =
       Math.sin(state.clock.elapsedTime * 7.5) *
-      (0.006 + Math.min(Math.abs(velocity) * 0.08, 0.018));
+      (0.005 + Math.min(Math.abs(velocity) * 0.06, 0.015));
 
+    // Position Lead Engine
     if (leadRef.current) {
       const pos = curve.getPointAt(leadT);
       const tan = curve.getTangentAt(leadT).normalize();
-      leadRef.current.position.set(pos.x, pos.y + 0.07 + bob, pos.z);
+      leadRef.current.position.set(pos.x, pos.y + 0.11 + bob, pos.z);
       lookTarget.copy(pos).add(tan);
-      leadRef.current.lookAt(lookTarget.x, pos.y + 0.07 + bob, lookTarget.z);
+      leadRef.current.lookAt(lookTarget.x, pos.y + 0.11 + bob, lookTarget.z);
     }
 
-    if (trailRef.current) {
-      const pos = curve.getPointAt(trailT);
-      const tan = curve.getTangentAt(trailT).normalize();
-      trailRef.current.position.set(pos.x, pos.y + 0.07 - bob * 0.6, pos.z);
+    // Position 3 Articulated Trailing Coaches independently along the curve
+    for (let i = 0; i < COACH_COUNT; i++) {
+      const coachGroup = coachRefs.current[i];
+      if (!coachGroup) continue;
+      const carT = THREE.MathUtils.clamp(leadT - CAR_SPACING_T * (i + 1), 0.005, 0.95);
+      const pos = curve.getPointAt(carT);
+      const tan = curve.getTangentAt(carT).normalize();
+      const carBob = bob * (i % 2 === 0 ? -0.7 : 0.7);
+      coachGroup.position.set(pos.x, pos.y + 0.11 + carBob, pos.z);
       lookTarget.copy(pos).add(tan);
-      trailRef.current.lookAt(lookTarget.x, pos.y + 0.07 - bob * 0.6, lookTarget.z);
+      coachGroup.lookAt(lookTarget.x, pos.y + 0.11 + carBob, lookTarget.z);
     }
 
     const spinDelta = velocity * delta * 36;
@@ -203,16 +234,34 @@ export default function Train({ curve, smoothProgressRef }) {
 
   return (
     <group name="chennai-emu-train">
+      {/* Front Articulated Engine */}
       <group ref={leadRef}>
-        <HybridModel
-          modelPath="/models/train.glb"
-          targetSize={2.1}
-          fallback={<EmuCoach isLead wheelRefs={wheelRefs} wheelStartIndex={0} />}
-        />
+        <group rotation={[0, hasEngineCoach ? Math.PI : 0, 0]}>
+          <HybridModel
+            modelPath="./models/Engine.glb"
+            targetSize={2.45}
+            fallback={<EmuCoach isLead wheelRefs={wheelRefs} wheelStartIndex={0} />}
+          />
+        </group>
       </group>
-      <group ref={trailRef}>
-        <EmuCoach isLead={false} wheelRefs={wheelRefs} wheelStartIndex={4} />
-      </group>
+
+      {/* 3 Duplicated Articulated Trailing Coaches */}
+      {[0, 1, 2].map((idx) => (
+        <group
+          key={idx}
+          ref={(el) => {
+            coachRefs.current[idx] = el;
+          }}
+        >
+          <group rotation={[0, hasEngineCoach ? Math.PI : 0, 0]}>
+            <HybridModel
+              modelPath="./models/Coach.glb"
+              targetSize={2.4}
+              fallback={<EmuCoach isLead={false} wheelRefs={wheelRefs} wheelStartIndex={(idx + 1) * 4} />}
+            />
+          </group>
+        </group>
+      ))}
     </group>
   );
 }

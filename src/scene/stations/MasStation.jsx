@@ -7,7 +7,10 @@ export default function MasStation() {
       position={[0, 0, -0.4]}
       radiusX={4.4}
       radiusZ={3.6}
-      modelPath="/models/station-mas.glb"
+      imagePath="./stations/station-mas.jpg"
+      imageWidth={8.6}
+      imageOffsetY={1.55}
+      modelPath="./models/station-mas.glb"
     >
       {/* Main Chennai Central Heritage Red-Brick Clock Tower */}
       <group position={[1.15, 0, -0.55]}>

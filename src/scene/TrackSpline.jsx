@@ -8,60 +8,50 @@ import * as THREE from 'three';
 export function createChennaiTrackCurve() {
   const points = [
     // Approach into Station 00: Chennai Central (MAS)
-    new THREE.Vector3(-8.5, 0.38, 4.8),
-    new THREE.Vector3(-3.8, 0.38, 3.6),
-    new THREE.Vector3(1.2, 0.38, 3.4),
-    new THREE.Vector3(5.6, 0.38, 0.8),
+    new THREE.Vector3(-9.5, 0.38, 4.8),
+    new THREE.Vector3(-4.0, 0.38, 3.8),
+    new THREE.Vector3(1.5, 0.38, 3.4),
+    new THREE.Vector3(6.8, 0.52, 0.6),
 
-    // Sweep right toward Station 01: Pilot's Depot
-    new THREE.Vector3(8.5, 0.65, -5.5),
-    new THREE.Vector3(11.8, 0.98, -11.8),
-    new THREE.Vector3(15.2, 0.98, -11.4),
-    new THREE.Vector3(18.6, 0.98, -15.5),
+    // Wide, sweeping curve right toward Station 01: Pilot's Depot
+    new THREE.Vector3(9.8, 0.8, -5.8),
+    new THREE.Vector3(12.2, 0.98, -10.8),
+    new THREE.Vector3(16.4, 0.98, -11.8),
+    new THREE.Vector3(19.2, 1.08, -16.5),
 
-    // Loop left toward Station 02: Vertex
-    new THREE.Vector3(13.0, 1.35, -24.0),
-    new THREE.Vector3(3.5, 1.55, -28.5),
+    // Wide, sweeping curve left toward Station 02: Vertex
+    new THREE.Vector3(14.0, 1.38, -24.5),
+    new THREE.Vector3(4.5, 1.55, -28.8),
     new THREE.Vector3(-3.0, 1.58, -30.2),
-    new THREE.Vector3(-7.0, 1.58, -34.2),
+    new THREE.Vector3(-7.6, 1.56, -34.8),
 
-    // Snake right toward Station 03: Smart Chef
-    new THREE.Vector3(-2.5, 1.4, -43.5),
-    new THREE.Vector3(7.5, 1.28, -47.5),
-    new THREE.Vector3(15.8, 1.28, -49.2),
-    new THREE.Vector3(20.0, 1.28, -53.2),
+    // Wide, sweeping curve right toward Station 03: Smart Chef
+    new THREE.Vector3(-3.2, 1.4, -43.8),
+    new THREE.Vector3(7.0, 1.28, -47.6),
+    new THREE.Vector3(15.6, 1.28, -49.2),
+    new THREE.Vector3(20.4, 1.34, -53.8),
 
-    // Sweep left toward Station 04: Showreel
-    new THREE.Vector3(14.5, 1.65, -62.5),
-    new THREE.Vector3(4.5, 1.88, -66.8),
+    // Wide, sweeping curve left toward Station 04: Showreel
+    new THREE.Vector3(15.0, 1.65, -62.8),
+    new THREE.Vector3(5.0, 1.88, -67.0),
     new THREE.Vector3(-2.0, 1.88, -68.2),
-    new THREE.Vector3(-6.2, 1.88, -72.8),
+    new THREE.Vector3(-6.8, 1.82, -73.2),
 
-    // Final approach into Station 05: Terminus
-    new THREE.Vector3(0.5, 1.55, -81.5),
-    new THREE.Vector3(8.5, 1.38, -85.8),
-    new THREE.Vector3(13.0, 1.38, -86.6),
-    new THREE.Vector3(16.6, 1.38, -88.2),
+    // Smooth final sweep into Station 05: Terminus
+    new THREE.Vector3(-0.2, 1.55, -81.8),
+    new THREE.Vector3(8.2, 1.38, -85.8),
+    new THREE.Vector3(13.2, 1.38, -86.6),
+    new THREE.Vector3(17.2, 1.38, -88.2),
   ];
 
-  return new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.45);
+  return new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.5);
 }
 
 /**
- * Builds a flat, beveled stone/cream viaduct roadbed extruded cleanly along the curve
- * while keeping the top surface strictly horizontal (world-up aligned).
+ * Extrudes any 2D cross-section profile [(side, y), ...] cleanly along the curve
+ * while keeping the cross-section strictly level with world-up.
  */
-function createFlatViaductGeometry(curve, segments = 260) {
-  // Cross-section profile in (side, y) — flat top, subtle chamfered edges, tapered bottom
-  const profile = [
-    [-0.56, 0.0],   // top-left
-    [0.56, 0.0],    // top-right
-    [0.62, -0.06],  // upper bevel right
-    [0.54, -0.28],  // bottom-right
-    [-0.54, -0.28], // bottom-left
-    [-0.62, -0.06], // upper bevel left
-  ];
-
+function createExtrudedRibbon(curve, profile, segments = 320) {
   const ringCount = profile.length;
   const positions = [];
   const indices = [];
@@ -75,10 +65,7 @@ function createFlatViaductGeometry(curve, segments = 260) {
 
     for (let j = 0; j < ringCount; j++) {
       const [sx, sy] = profile[j];
-      const vx = pt.x + side.x * sx;
-      const vy = pt.y + sy;
-      const vz = pt.z + side.z * sx;
-      positions.push(vx, vy, vz);
+      positions.push(pt.x + side.x * sx, pt.y + sy, pt.z + side.z * sx);
     }
   }
 
@@ -103,105 +90,161 @@ function createFlatViaductGeometry(curve, segments = 260) {
   return geo;
 }
 
-const CLAY_PROPS = { roughness: 0.82, metalness: 0.05 };
-const SLEEPER_COUNT = 260;
+const CLAY_PROPS = { roughness: 0.78, metalness: 0.04 };
+const SLEEPER_COUNT = 320;
 
 export default function TrackSpline({ curve }) {
   const sleeperMeshRef = useRef();
 
-  const { viaductGeo, leftRailGeo, rightRailGeo, sleeperTransforms, pillars, propsAlongTrack } =
-    useMemo(() => {
-      const tubularSegments = 280;
-      const railOffset = 0.25;
-      const up = new THREE.Vector3(0, 1, 0);
+  const {
+    creamDeckGeo,
+    brownBaseGeo,
+    ballastGeo,
+    leftCurbGeo,
+    rightCurbGeo,
+    leftRailGeo,
+    rightRailGeo,
+    sleeperTransforms,
+    pillars,
+    propsAlongTrack,
+  } = useMemo(() => {
+    const segs = 320;
+    const railOffset = 0.32;
+    const up = new THREE.Vector3(0, 1, 0);
 
-      // Flat stone/cream viaduct roadbed
-      const vGeo = createFlatViaductGeometry(curve, tubularSegments);
+    // 1. Creamy off-white top viaduct deck (scaled up ~1.25x to match larger train)
+    const deckProfile = [
+      [-0.86, 0.0],
+      [0.86, 0.0],
+      [0.9, -0.06],
+      [0.86, -0.19],
+      [-0.86, -0.19],
+      [-0.9, -0.06],
+    ];
+    const cDeckGeo = createExtrudedRibbon(curve, deckProfile, segs);
 
-      // Two thin, distinct metallic-gray rails sitting cleanly on top of the sleepers
-      const leftPts = [];
-      const rightPts = [];
-      for (let i = 0; i <= 160; i++) {
-        const t = i / 160;
-        const pt = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t).normalize();
-        const side = new THREE.Vector3().crossVectors(tan, up).normalize();
+    // 2. Earth-brown lower viaduct base (matches island lower base #8C6249)
+    const baseProfile = [
+      [-0.84, -0.18],
+      [0.84, -0.18],
+      [0.74, -0.44],
+      [-0.74, -0.44],
+    ];
+    const bBaseGeo = createExtrudedRibbon(curve, baseProfile, segs);
 
-        leftPts.push(
-          pt.clone().addScaledVector(side, -railOffset).add(new THREE.Vector3(0, 0.085, 0))
-        );
-        rightPts.push(
-          pt.clone().addScaledVector(side, railOffset).add(new THREE.Vector3(0, 0.085, 0))
-        );
-      }
+    // 3. Warm recessed gravel/ballast bed down the center
+    const ballastProfile = [
+      [-0.58, 0.03],
+      [0.58, 0.03],
+      [0.64, 0.0],
+      [-0.64, 0.0],
+    ];
+    const balGeo = createExtrudedRibbon(curve, ballastProfile, segs);
 
-      const lGeo = new THREE.TubeGeometry(
-        new THREE.CatmullRomCurve3(leftPts),
-        tubularSegments,
-        0.026,
-        6,
-        false
+    // 4. Raised sculpted stone side curbs (left & right parapets)
+    const leftCurbProfile = [
+      [-0.85, 0.11],
+      [-0.7, 0.11],
+      [-0.68, 0.0],
+      [-0.87, 0.0],
+    ];
+    const rightCurbProfile = [
+      [0.7, 0.11],
+      [0.85, 0.11],
+      [0.87, 0.0],
+      [0.68, 0.0],
+    ];
+    const lCurbGeo = createExtrudedRibbon(curve, leftCurbProfile, segs);
+    const rCurbGeo = createExtrudedRibbon(curve, rightCurbProfile, segs);
+
+    // 5. Two crisp polished metallic-gray rails sitting flush on the sleepers
+    const leftPts = [];
+    const rightPts = [];
+    for (let i = 0; i <= 180; i++) {
+      const t = i / 180;
+      const pt = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
+      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
+
+      leftPts.push(
+        pt.clone().addScaledVector(side, -railOffset).add(new THREE.Vector3(0, 0.095, 0))
       );
-      const rGeo = new THREE.TubeGeometry(
-        new THREE.CatmullRomCurve3(rightPts),
-        tubularSegments,
-        0.026,
-        6,
-        false
+      rightPts.push(
+        pt.clone().addScaledVector(side, railOffset).add(new THREE.Vector3(0, 0.095, 0))
       );
+    }
 
-      // Precompute matrices for InstancedMesh wooden sleepers
-      const sList = [];
-      for (let i = 0; i < SLEEPER_COUNT; i++) {
-        const t = i / (SLEEPER_COUNT - 1);
-        const pos = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t).normalize();
-        const rotY = Math.atan2(tan.x, tan.z);
-        sList.push({ pos, rotY });
-      }
+    const lRailGeo = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(leftPts),
+      segs,
+      0.035,
+      8,
+      false
+    );
+    const rRailGeo = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(rightPts),
+      segs,
+      0.035,
+      8,
+      false
+    );
 
-      // Clean, slightly beveled bridge pillars underneath viaduct spans
-      const pillarTs = [0.13, 0.16, 0.31, 0.35, 0.51, 0.55, 0.71, 0.75, 0.89, 0.91];
-      const pillarList = pillarTs.map((t) => {
-        const pos = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t).normalize();
-        return {
-          pos: [pos.x, pos.y - 1.58, pos.z],
-          rotY: Math.atan2(tan.x, tan.z),
-        };
-      });
+    // 6. Instanced wooden railway sleepers (ties)
+    const sList = [];
+    for (let i = 0; i < SLEEPER_COUNT; i++) {
+      const t = i / (SLEEPER_COUNT - 1);
+      const pos = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
+      const rotY = Math.atan2(tan.x, tan.z);
+      sList.push({ pos, rotY });
+    }
 
-      // Trackside signal boxes & crossing signs
-      const envTs = [0.14, 0.33, 0.53, 0.73, 0.9];
-      const envProps = envTs.map((t, idx) => {
-        const pos = curve.getPointAt(t);
-        const tan = curve.getTangentAt(t).normalize();
-        const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-        const dir = idx % 2 === 0 ? 1 : -1;
-        const propPos = pos.clone().addScaledVector(side, dir * 1.45);
-        return {
-          pos: [propPos.x, propPos.y - 0.15, propPos.z],
-          type: idx % 2 === 0 ? 'signal' : 'crossing',
-          rotY: Math.atan2(tan.x, tan.z),
-        };
-      });
-
+    // 7. Two-tone beveled stone bridge pillars underneath viaduct spans
+    const pillarTs = [0.13, 0.16, 0.31, 0.35, 0.51, 0.55, 0.71, 0.75, 0.89, 0.91];
+    const pillarList = pillarTs.map((t) => {
+      const pos = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
       return {
-        viaductGeo: vGeo,
-        leftRailGeo: lGeo,
-        rightRailGeo: rGeo,
-        sleeperTransforms: sList,
-        pillars: pillarList,
-        propsAlongTrack: envProps,
+        pos: [pos.x, pos.y - 1.62, pos.z],
+        rotY: Math.atan2(tan.x, tan.z),
       };
-    }, [curve]);
+    });
+
+    // 8. Trackside signal boxes & crossing signs
+    const envTs = [0.14, 0.33, 0.53, 0.73, 0.9];
+    const envProps = envTs.map((t, idx) => {
+      const pos = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
+      const side = new THREE.Vector3().crossVectors(tan, up).normalize();
+      const dir = idx % 2 === 0 ? 1 : -1;
+      const propPos = pos.clone().addScaledVector(side, dir * 1.55);
+      return {
+        pos: [propPos.x, propPos.y - 0.15, propPos.z],
+        type: idx % 2 === 0 ? 'signal' : 'crossing',
+        rotY: Math.atan2(tan.x, tan.z),
+      };
+    });
+
+    return {
+      creamDeckGeo: cDeckGeo,
+      brownBaseGeo: bBaseGeo,
+      ballastGeo: balGeo,
+      leftCurbGeo: lCurbGeo,
+      rightCurbGeo: rCurbGeo,
+      leftRailGeo: lRailGeo,
+      rightRailGeo: rRailGeo,
+      sleeperTransforms: sList,
+      pillars: pillarList,
+      propsAlongTrack: envProps,
+    };
+  }, [curve]);
 
   // Populate InstancedMesh matrices for wooden railway sleepers
   useLayoutEffect(() => {
     if (!sleeperMeshRef.current) return;
     const dummy = new THREE.Object3D();
     sleeperTransforms.forEach((item, idx) => {
-      dummy.position.set(item.pos.x, item.pos.y + 0.03, item.pos.z);
+      dummy.position.set(item.pos.x, item.pos.y + 0.048, item.pos.z);
       dummy.rotation.set(0, item.rotY, 0);
       dummy.updateMatrix();
       sleeperMeshRef.current.setMatrixAt(idx, dummy.matrix);
@@ -211,65 +254,92 @@ export default function TrackSpline({ curve }) {
 
   return (
     <group name="chennai-railroad-spline">
-      {/* Flat Beveled Stone/Cream Viaduct Roadbed */}
-      <mesh geometry={viaductGeo} receiveShadow castShadow>
-        <meshStandardMaterial color="#E6D8C3" {...CLAY_PROPS} />
+      {/* Two-Tone Handcrafted Clay Viaduct (Cream Top + Earth-Brown Lower Base) */}
+      <mesh geometry={creamDeckGeo} receiveShadow castShadow>
+        <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
+      </mesh>
+      <mesh geometry={brownBaseGeo} receiveShadow castShadow>
+        <meshStandardMaterial color="#8C6249" {...CLAY_PROPS} />
       </mesh>
 
-      {/* Instanced Wooden Railway Sleepers (Ties) */}
+      {/* Warm Gravel Ballast Strip */}
+      <mesh geometry={ballastGeo} receiveShadow>
+        <meshStandardMaterial color="#D8C2A6" roughness={0.92} metalness={0.02} />
+      </mesh>
+
+      {/* Raised Sculpted Side Curbs / Parapets */}
+      <mesh geometry={leftCurbGeo} castShadow receiveShadow>
+        <meshStandardMaterial color="#EADBC6" {...CLAY_PROPS} />
+      </mesh>
+      <mesh geometry={rightCurbGeo} castShadow receiveShadow>
+        <meshStandardMaterial color="#EADBC6" {...CLAY_PROPS} />
+      </mesh>
+
+      {/* Instanced Walnut Wooden Railway Sleepers (Ties) */}
       <instancedMesh
         ref={sleeperMeshRef}
         args={[null, null, SLEEPER_COUNT]}
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[0.78, 0.06, 0.14]} />
-        <meshStandardMaterial color="#7E563E" {...CLAY_PROPS} />
+        <boxGeometry args={[1.0, 0.065, 0.16]} />
+        <meshStandardMaterial color="#85583D" {...CLAY_PROPS} />
       </instancedMesh>
 
-      {/* Two Thin Distinct Metallic-Gray Rails */}
+      {/* Two Sleek Metallic-Gray Steel Rails */}
       <mesh geometry={leftRailGeo} castShadow receiveShadow>
-        <meshStandardMaterial color="#6D7278" roughness={0.4} metalness={0.55} />
+        <meshStandardMaterial color="#7A828A" roughness={0.32} metalness={0.65} />
       </mesh>
       <mesh geometry={rightRailGeo} castShadow receiveShadow>
-        <meshStandardMaterial color="#6D7278" roughness={0.4} metalness={0.55} />
+        <meshStandardMaterial color="#7A828A" roughness={0.32} metalness={0.65} />
       </mesh>
 
-      {/* Clean Slightly Beveled Bridge Pillars Underneath */}
+      {/* Two-Tone Beveled Stone Bridge Pillars */}
       {pillars.map((p, idx) => (
         <group key={idx} position={p.pos} rotation={[0, p.rotY, 0]}>
           {/* Top Capital */}
           <RoundedBox
-            args={[1.18, 0.24, 0.82]}
+            args={[1.34, 0.24, 0.88]}
             radius={0.05}
             smoothness={3}
-            position={[0, 1.2, 0]}
+            position={[0, 1.18, 0]}
             castShadow
             receiveShadow
           >
-            <meshStandardMaterial color="#D8C6AE" {...CLAY_PROPS} />
+            <meshStandardMaterial color="#E6D6BE" {...CLAY_PROPS} />
           </RoundedBox>
-          {/* Beveled Stone Column */}
+          {/* Terracotta Trim Collar */}
           <RoundedBox
-            args={[0.82, 2.35, 0.62]}
+            args={[1.08, 0.14, 0.72]}
+            radius={0.03}
+            smoothness={2}
+            position={[0, 0.98, 0]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
+          </RoundedBox>
+          {/* Main Stone Column */}
+          <RoundedBox
+            args={[0.9, 2.25, 0.64]}
             radius={0.06}
             smoothness={3}
-            position={[0, -0.05, 0]}
+            position={[0, -0.12, 0]}
             castShadow
             receiveShadow
           >
-            <meshStandardMaterial color="#C8B299" {...CLAY_PROPS} />
+            <meshStandardMaterial color="#D5C3AC" {...CLAY_PROPS} />
           </RoundedBox>
-          {/* Base Plinth */}
+          {/* Earth-Brown Base Plinth */}
           <RoundedBox
-            args={[1.05, 0.28, 0.84]}
+            args={[1.18, 0.3, 0.88]}
             radius={0.05}
             smoothness={3}
-            position={[0, -1.25, 0]}
+            position={[0, -1.28, 0]}
             castShadow
             receiveShadow
           >
-            <meshStandardMaterial color="#A8896E" {...CLAY_PROPS} />
+            <meshStandardMaterial color="#8C6249" {...CLAY_PROPS} />
           </RoundedBox>
         </group>
       ))}
@@ -278,18 +348,18 @@ export default function TrackSpline({ curve }) {
       {propsAlongTrack.map((item, idx) => (
         <group key={idx} position={item.pos} rotation={[0, item.rotY, 0]}>
           <mesh position={[0, -0.22, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.7, 0.55, 0.45, 12]} />
+            <cylinderGeometry args={[0.7, 0.55, 0.45, 14]} />
             <meshStandardMaterial color="#8C6249" {...CLAY_PROPS} />
           </mesh>
           <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.72, 0.72, 0.14, 12]} />
+            <cylinderGeometry args={[0.72, 0.72, 0.14, 14]} />
             <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
           </mesh>
 
           {item.type === 'signal' ? (
             <group position={[0, 0.1, 0]}>
               <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.045, 0.055, 1.7, 8]} />
+                <cylinderGeometry args={[0.045, 0.055, 1.7, 10]} />
                 <meshStandardMaterial color="#4A4643" {...CLAY_PROPS} />
               </mesh>
               <RoundedBox
@@ -313,7 +383,7 @@ export default function TrackSpline({ curve }) {
           ) : (
             <group position={[0, 0.1, 0]}>
               <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.04, 0.04, 1.4, 8]} />
+                <cylinderGeometry args={[0.04, 0.04, 1.4, 10]} />
                 <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
               </mesh>
               <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, Math.PI / 4]} castShadow receiveShadow>

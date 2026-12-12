@@ -142,15 +142,15 @@ function SceneContent({ scrollProgressRef }) {
         smoothProgressRef={smoothProgressRef}
       />
 
-      {/* Realistic Ambient Bounce Light + Soft Grounded Shadows */}
-      <Environment preset="sunset" environmentIntensity={0.6} />
+      {/* Warm Sunlit HDRI Studio Lighting — Matches Chennai Central Palette */}
+      <Environment preset="sunset" environmentIntensity={0.45} />
 
-      <ambientLight intensity={0.45} color="#FFF8EE" />
-      <hemisphereLight args={['#FFF6E5', '#C9A88E', 0.45]} />
+      <ambientLight intensity={0.42} color="#FFF3E0" />
+      <hemisphereLight args={['#FFF2DC', '#B88B68', 0.48]} />
       <directionalLight
         position={[18, 32, 20]}
-        intensity={1.5}
-        color="#FFF3DF"
+        intensity={1.38}
+        color="#FFEAD0"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-35}
@@ -160,7 +160,7 @@ function SceneContent({ scrollProgressRef }) {
         shadow-bias={-0.0005}
         shadow-radius={4}
       />
-      <directionalLight position={[-18, 14, -10]} intensity={0.4} color="#CBE9FA" />
+      <directionalLight position={[-18, 14, -10]} intensity={0.32} color="#CBE9FA" />
 
       {/* Continuous Elevated Clay & Wood Viaduct */}
       <TrackSpline curve={curve} />
@@ -192,7 +192,7 @@ export default function Experience({ scrollProgressRef }) {
           antialias: true,
           alpha: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.05,
+          toneMappingExposure: 0.98,
         }}
       >
         <SceneContent scrollProgressRef={scrollProgressRef} />

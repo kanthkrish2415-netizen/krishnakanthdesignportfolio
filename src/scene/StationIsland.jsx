@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ContactShadows, RoundedBox, useGLTF } from '@react-three/drei';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Billboard, ContactShadows, RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
 export const CLAY = {
@@ -21,6 +22,15 @@ function LoadedGLB({ url, targetSize = 5.5 }) {
       if (child.isMesh) {
         child.castShadow = true;
         child.receiveShadow = true;
+        if (child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach((m) => {
+            m.roughness = Math.max(m.roughness ?? 0.82, 0.78);
+            m.metalness = Math.min(m.metalness ?? 0.05, 0.06);
+            m.envMapIntensity = 0.9;
+            m.needsUpdate = true;
+          });
+        }
       }
     });
 
@@ -110,13 +120,120 @@ function createRoundedSlabGeometry(width, depth, radius, thickness, bevel = 0.14
  * Creamy off-white rounded top slab (#F4E9D8), warm caramel mid-band (#C69774),
  * and rich earth-brown lower base (#8C6249), with soft ContactShadows underneath.
  */
+/**
+ * 2.5D Isometric Sprite Renderer:
+ * Loads a crisp isometric render on a white background, smoothly keys out the white
+ * background with anti-aliased edge feathering, and displays it on a camera-facing
+ * Billboard inside the 3D scene so the 3D train & track glide right in front of it!
+ */
+function IsometricSprite({ imagePath, width = 8.2, offsetY = 1.65 }) {
+  const [textureData, setTextureData] = useState(null);
+
+  useEffect(() => {
+    if (!imagePath) return;
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imgData.data;
+
+      // Smoothly remove pure white background with soft edge feathering
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const minC = Math.min(r, g, b);
+        const maxC = Math.max(r, g, b);
+        const sat = maxC - minC;
+
+        if (minC > 246 && sat < 14) {
+          data[i + 3] = 0;
+        } else if (minC > 232 && sat < 20) {
+          // Soft alpha feather along outer rim
+          const alpha = Math.max(0, Math.min(255, Math.round(((246 - minC) / 14) * 255)));
+          data[i + 3] = alpha;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      tex.needsUpdate = true;
+
+      setTextureData({ tex, aspect: img.width / img.height });
+    };
+    img.src = imagePath;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [imagePath]);
+
+  if (!textureData) return null;
+
+  const height = width / textureData.aspect;
+
+  return (
+    <Billboard position={[0, offsetY, 0]} follow lockX={false} lockY={false} lockZ={false}>
+      <mesh>
+        <planeGeometry args={[width, height]} />
+        <meshBasicMaterial
+          map={textureData.tex}
+          transparent
+          alphaTest={0.05}
+          toneMapped={false}
+          depthWrite
+        />
+      </mesh>
+    </Billboard>
+  );
+}
+
 export default function StationIsland({
   position = [0, 0, 0],
   radiusX = 3.8,
   radiusZ = 3.4,
   modelPath,
+  imagePath,
+  imageWidth = 8.4,
+  imageOffsetY = 1.65,
   children,
 }) {
+  const islandGroupRef = useRef();
+  const [hovered, setHovered] = useState(false);
+
+  // Deterministic phase offset per island so stations float asynchronously
+  const floatPhase = useMemo(
+    () => (position[0] * 0.37 + position[2] * 0.23) % (Math.PI * 2),
+    [position]
+  );
+
+  useFrame((state, delta) => {
+    if (!islandGroupRef.current) return;
+    const t = state.clock.elapsedTime;
+    const targetY = Math.sin(t * 1.15 + floatPhase) * 0.08 + (hovered ? 0.14 : 0);
+    const targetScale = hovered ? 1.035 : 1.0;
+
+    islandGroupRef.current.position.y = THREE.MathUtils.damp(
+      islandGroupRef.current.position.y,
+      targetY,
+      5,
+      delta
+    );
+    islandGroupRef.current.rotation.z = Math.sin(t * 0.7 + floatPhase) * 0.012;
+    const s = THREE.MathUtils.damp(islandGroupRef.current.scale.x, targetScale, 6, delta);
+    islandGroupRef.current.scale.setScalar(s);
+  });
+
   const { topGeo, midGeo, baseGeo } = useMemo(() => {
     const w = radiusX * 1.85;
     const d = radiusZ * 1.85;
@@ -130,31 +247,52 @@ export default function StationIsland({
 
   return (
     <group position={position}>
-      <HybridModel
-        modelPath={modelPath}
-        targetSize={Math.max(radiusX, radiusZ) * 1.65}
-        fallback={
-          <group>
-            {/* Rich Earth-Brown Lower Base */}
-            <mesh geometry={baseGeo} position={[0, -0.52, 0]} receiveShadow castShadow>
-              <meshStandardMaterial color="#8C6249" {...CLAY} />
-            </mesh>
+      <group
+        ref={islandGroupRef}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          setHovered(false);
+          document.body.style.cursor = 'auto';
+        }}
+      >
+        {imagePath ? (
+          <IsometricSprite
+            imagePath={imagePath}
+            width={imageWidth}
+            offsetY={imageOffsetY}
+          />
+        ) : (
+          <HybridModel
+            modelPath={modelPath}
+            targetSize={Math.max(radiusX, radiusZ) * 1.65}
+            fallback={
+              <group>
+                {/* Rich Earth-Brown Lower Base */}
+                <mesh geometry={baseGeo} position={[0, -0.52, 0]} receiveShadow castShadow>
+                  <meshStandardMaterial color="#8C6249" {...CLAY} />
+                </mesh>
 
-            {/* Warm Caramel Mid-Layer */}
-            <mesh geometry={midGeo} position={[0, -0.18, 0]} receiveShadow castShadow>
-              <meshStandardMaterial color="#C69774" {...CLAY} />
-            </mesh>
+                {/* Warm Caramel Mid-Layer */}
+                <mesh geometry={midGeo} position={[0, -0.18, 0]} receiveShadow castShadow>
+                  <meshStandardMaterial color="#C69774" {...CLAY} />
+                </mesh>
 
-            {/* Creamy Off-White Beveled Top Slab */}
-            <mesh geometry={topGeo} position={[0, 0.06, 0]} receiveShadow castShadow>
-              <meshStandardMaterial color="#F4E9D8" {...CLAY} />
-            </mesh>
+                {/* Creamy Off-White Beveled Top Slab */}
+                <mesh geometry={topGeo} position={[0, 0.06, 0]} receiveShadow castShadow>
+                  <meshStandardMaterial color="#F4E9D8" {...CLAY} />
+                </mesh>
 
-            {/* Diorama Content resting flush on top slab */}
-            <group position={[0, 0.3, 0]}>{children}</group>
-          </group>
-        }
-      />
+                {/* Diorama Content resting flush on top slab */}
+                <group position={[0, 0.3, 0]}>{children}</group>
+              </group>
+            }
+          />
+        )}
+      </group>
 
       {/* Soft Grounded ContactShadows */}
       <ContactShadows
@@ -221,7 +359,6 @@ export function ClayPalm({ position = [0, 0, 0], scale = 1 }) {
   const fronds = [0, 1, 2, 3, 4, 5, 6];
   return (
     <group position={position} scale={scale}>
-      {/* Segmented gently curved trunk */}
       <mesh position={[0, 0.28, 0]} rotation={[0.06, 0, 0.04]} castShadow>
         <cylinderGeometry args={[0.09, 0.12, 0.56, 10]} />
         <meshStandardMaterial color="#8C6249" {...CLAY} />
@@ -235,7 +372,6 @@ export function ClayPalm({ position = [0, 0, 0], scale = 1 }) {
         <meshStandardMaterial color="#8C6249" {...CLAY} />
       </mesh>
 
-      {/* Coconuts */}
       <group position={[0.12, 1.32, 0.1]}>
         <mesh position={[0.07, -0.05, 0.04]} castShadow>
           <sphereGeometry args={[0.06, 8, 8]} />
@@ -245,8 +381,6 @@ export function ClayPalm({ position = [0, 0, 0], scale = 1 }) {
           <sphereGeometry args={[0.06, 8, 8]} />
           <meshStandardMaterial color="#6B442A" {...CLAY} />
         </mesh>
-
-        {/* Rounded drooping palm fronds */}
         {fronds.map((i) => {
           const a = (i / fronds.length) * Math.PI * 2;
           return (
