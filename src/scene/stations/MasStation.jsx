@@ -4,12 +4,12 @@ import StationIsland, { CLAY, ClayPalm, ClayBush } from '../StationIsland.jsx';
 export default function MasStation() {
   return (
     <StationIsland
-      position={[0, 0, -0.4]}
+      position={[-0.7, 0.35, -1.2]}
       radiusX={4.4}
       radiusZ={3.6}
       imagePath="./stations/station-mas.jpg"
-      imageWidth={8.6}
-      imageOffsetY={1.55}
+      imageWidth={12.8}
+      imageOffsetY={2.55}
       modelPath="./models/station-mas.glb"
     >
       {/* Main Chennai Central Heritage Red-Brick Clock Tower */}

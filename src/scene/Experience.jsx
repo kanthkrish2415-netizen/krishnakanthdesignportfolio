@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 import TrackSpline, { createChennaiTrackCurve } from './TrackSpline.jsx';
 import Train from './Train.jsx';
+import PilotCharacter from './PilotCharacter.jsx';
 import MasStation from './stations/MasStation.jsx';
 import AboutDepot from './stations/AboutDepot.jsx';
 import VertexStation from './stations/VertexStation.jsx';
@@ -167,6 +168,9 @@ function SceneContent({ scrollProgressRef }) {
 
       {/* Moving Vintage Chennai EMU Train */}
       <Train curve={curve} smoothProgressRef={smoothProgressRef} />
+
+      {/* Mini-Krishnakanth 3D Clay Character — Bottom-Left Corner Under KRISHNAKANTH */}
+      <PilotCharacter position={[-11.45, 0.38, 12.15]} baseRotationY={0.78} targetHeight={5.4} />
 
       {/* 6 Interconnected Floating Clay Stations */}
       <MasStation />

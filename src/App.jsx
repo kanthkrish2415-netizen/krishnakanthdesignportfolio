@@ -19,6 +19,7 @@ function getActiveStationIndex(progress) {
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
+  const [ticketReady, setTicketReady] = useState(false);
   const [classicMode, setClassicMode] = useState(false);
   const [showreelOpen, setShowreelOpen] = useState(false);
   const [activeStationIdx, setActiveStationIdx] = useState(0);
@@ -28,10 +29,14 @@ export default function App() {
   const scrollProgressRef = useRef(0);
   const lenisRef = useRef(null);
 
-  // Minimal cream preloader fade-out
+  // Minimal cream preloader fade-out + snappy 0.6s delayed ticket print reveal
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1100);
-    return () => clearTimeout(timer);
+    const loaderTimer = setTimeout(() => setIsLoading(false), 1100);
+    const ticketTimer = setTimeout(() => setTicketReady(true), 1700);
+    return () => {
+      clearTimeout(loaderTimer);
+      clearTimeout(ticketTimer);
+    };
   }, []);
 
   // Initialize Lenis smooth scroll when in 3D mode
@@ -158,33 +163,64 @@ export default function App() {
           </button>
         </nav>
 
-        <button
-          onClick={() => setClassicMode(true)}
-          className="pointer-events-auto rounded-full bg-[#FFF9EF]/95 hover:bg-white text-[#2B2927] px-4 md:px-5 py-2 font-display text-xs md:text-sm font-extrabold tracking-wider uppercase shadow-md border border-[#8C6249]/15 transition-all hover:scale-[1.03] active:scale-[0.98]"
-        >
-          SKIP TOUR
-        </button>
+        <div className="hidden md:block w-28" aria-hidden="true" />
       </header>
 
-      {/* Giant Left-Side Editorial Background Typography */}
+      {/* Giant Left-Side Editorial Background Typography — Staggered Blurry Letter Fade-In/Out for All Stations */}
       <div className="fixed left-5 md:left-12 top-20 md:top-[22%] z-10 pointer-events-none select-none max-w-[65vw] md:max-w-[44vw]">
-        <div
-          key={activeStation.id}
-          className="transition-all duration-500 ease-out"
-        >
-          <h2 className="font-display text-5xl sm:text-7xl md:text-[6.2rem] font-extrabold uppercase leading-[0.9] tracking-tight text-[#2B2927] drop-shadow-[0_2px_12px_rgba(255,246,229,0.5)]">
-            {activeStation.headline}
-          </h2>
-          <p className="mt-2 font-display text-base sm:text-xl md:text-2xl font-bold uppercase tracking-[0.08em] text-[#2B2927]/85">
-            {activeStation.subtitle}
-          </p>
-        </div>
+        {PORTFOLIO_DATA.stations.map((stn) => {
+          const isVisible =
+            stn.id === 'mas'
+              ? uiProgress < 0.055
+              : uiProgress >= stn.zone[0] + 0.015 && uiProgress <= stn.zone[1] - 0.02;
+
+          return (
+            <div
+              key={stn.id}
+              className="absolute left-0 top-0 w-max max-w-[65vw] md:max-w-[44vw]"
+              aria-hidden={!isVisible}
+            >
+              <h2
+                aria-label={stn.headline}
+                className="font-display text-5xl sm:text-7xl md:text-[6.2rem] font-extrabold uppercase leading-[0.9] tracking-tight text-[#2B2927] drop-shadow-[0_2px_12px_rgba(255,246,229,0.5)] flex flex-wrap"
+              >
+                {stn.headline.split('').map((char, idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      transitionDelay: `${idx * 32}ms`,
+                      filter: isVisible ? 'blur(0px)' : 'blur(12px)',
+                      opacity: isVisible ? 1 : 0,
+                      transform: isVisible
+                        ? 'translateY(0px) scale(1)'
+                        : 'translateY(-10px) scale(0.93)',
+                    }}
+                    className="inline-block transition-all duration-500 ease-out will-change-[opacity,filter,transform]"
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </span>
+                ))}
+              </h2>
+              <p
+                style={{
+                  transitionDelay: isVisible ? '220ms' : '120ms',
+                  filter: isVisible ? 'blur(0px)' : 'blur(8px)',
+                  opacity: isVisible ? 1 : 0,
+                  transform: isVisible ? 'translateY(0px)' : 'translateY(-6px)',
+                }}
+                className="mt-2 font-display text-base sm:text-xl md:text-2xl font-bold uppercase tracking-[0.08em] text-[#2B2927]/85 transition-all duration-500 ease-out"
+              >
+                {stn.subtitle}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
       {/* Right-Side Physical Notched Train Ticket Overlay */}
       <TicketCard
         station={activeStation}
-        visible={inStationZone}
+        visible={ticketReady && inStationZone}
         onScrollToProgress={scrollToProgress}
         onOpenShowreel={() => setShowreelOpen(true)}
       />

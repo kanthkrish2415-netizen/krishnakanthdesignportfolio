@@ -1,17 +1,31 @@
 import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { IsometricSprite } from './StationIsland.jsx';
+import signal1Img from '../../images/1.png';
+
+function FloatingProp({ children, phase = 0 }) {
+  const ref = useRef();
+  useFrame((state) => {
+    if (ref.current) {
+      ref.current.position.y = Math.sin(state.clock.elapsedTime * 1.4 + phase) * 0.1;
+    }
+  });
+  return <group ref={ref}>{children}</group>;
+}
 
 /**
  * Shared asymmetric zig-zag CatmullRomCurve3 winding naturally through all 6 stations.
  */
 export function createChennaiTrackCurve() {
   const points = [
-    // Approach into Station 00: Chennai Central (MAS)
-    new THREE.Vector3(-9.5, 0.38, 4.8),
-    new THREE.Vector3(-4.0, 0.38, 3.8),
-    new THREE.Vector3(1.5, 0.38, 3.4),
-    new THREE.Vector3(6.8, 0.52, 0.6),
+    // Sweep gracefully out from behind the KRISHNAKANTH headline (left third) across the front of MAS
+    new THREE.Vector3(-15.5, 0.38, -0.8),
+    new THREE.Vector3(-9.5, 0.38, 2.2),
+    new THREE.Vector3(-3.6, 0.38, 4.0),
+    new THREE.Vector3(2.2, 0.38, 3.8),
+    new THREE.Vector3(7.2, 0.52, 0.8),
 
     // Wide, sweeping curve right toward Station 01: Pilot's Depot
     new THREE.Vector3(9.8, 0.8, -5.8),
@@ -106,53 +120,54 @@ export default function TrackSpline({ curve }) {
     rightRailGeo,
     sleeperTransforms,
     pillars,
+    bufferStops,
     propsAlongTrack,
   } = useMemo(() => {
     const segs = 320;
-    const railOffset = 0.32;
+    const railOffset = 0.25;
     const up = new THREE.Vector3(0, 1, 0);
 
-    // 1. Creamy off-white top viaduct deck (scaled up ~1.25x to match larger train)
+    // 1. Sleeker creamy off-white top viaduct deck so the train looks bolder than the track
     const deckProfile = [
-      [-0.86, 0.0],
-      [0.86, 0.0],
-      [0.9, -0.06],
-      [0.86, -0.19],
-      [-0.86, -0.19],
-      [-0.9, -0.06],
+      [-0.66, 0.0],
+      [0.66, 0.0],
+      [0.7, -0.05],
+      [0.66, -0.16],
+      [-0.66, -0.16],
+      [-0.7, -0.05],
     ];
     const cDeckGeo = createExtrudedRibbon(curve, deckProfile, segs);
 
     // 2. Earth-brown lower viaduct base (matches island lower base #8C6249)
     const baseProfile = [
-      [-0.84, -0.18],
-      [0.84, -0.18],
-      [0.74, -0.44],
-      [-0.74, -0.44],
+      [-0.64, -0.15],
+      [0.64, -0.15],
+      [0.56, -0.36],
+      [-0.56, -0.36],
     ];
     const bBaseGeo = createExtrudedRibbon(curve, baseProfile, segs);
 
     // 3. Warm recessed gravel/ballast bed down the center
     const ballastProfile = [
-      [-0.58, 0.03],
-      [0.58, 0.03],
-      [0.64, 0.0],
-      [-0.64, 0.0],
+      [-0.45, 0.025],
+      [0.45, 0.025],
+      [0.49, 0.0],
+      [-0.49, 0.0],
     ];
     const balGeo = createExtrudedRibbon(curve, ballastProfile, segs);
 
     // 4. Raised sculpted stone side curbs (left & right parapets)
     const leftCurbProfile = [
-      [-0.85, 0.11],
-      [-0.7, 0.11],
-      [-0.68, 0.0],
-      [-0.87, 0.0],
+      [-0.65, 0.09],
+      [-0.54, 0.09],
+      [-0.52, 0.0],
+      [-0.67, 0.0],
     ];
     const rightCurbProfile = [
-      [0.7, 0.11],
-      [0.85, 0.11],
-      [0.87, 0.0],
-      [0.68, 0.0],
+      [0.54, 0.09],
+      [0.65, 0.09],
+      [0.67, 0.0],
+      [0.52, 0.0],
     ];
     const lCurbGeo = createExtrudedRibbon(curve, leftCurbProfile, segs);
     const rCurbGeo = createExtrudedRibbon(curve, rightCurbProfile, segs);
@@ -177,14 +192,14 @@ export default function TrackSpline({ curve }) {
     const lRailGeo = new THREE.TubeGeometry(
       new THREE.CatmullRomCurve3(leftPts),
       segs,
-      0.035,
+      0.028,
       8,
       false
     );
     const rRailGeo = new THREE.TubeGeometry(
       new THREE.CatmullRomCurve3(rightPts),
       segs,
-      0.035,
+      0.028,
       8,
       false
     );
@@ -199,16 +214,27 @@ export default function TrackSpline({ curve }) {
       sList.push({ pos, rotY });
     }
 
-    // 7. Two-tone beveled stone bridge pillars underneath viaduct spans
-    const pillarTs = [0.13, 0.16, 0.31, 0.35, 0.51, 0.55, 0.71, 0.75, 0.89, 0.91];
-    const pillarList = pillarTs.map((t) => {
+    // 7. Evenly spaced two-tone beveled stone bridge pillars along the entire viaduct
+    const pillarList = [];
+    const pillarStep = 0.04;
+    for (let t = 0.02; t <= 0.98; t += pillarStep) {
       const pos = curve.getPointAt(t);
       const tan = curve.getTangentAt(t).normalize();
-      return {
+      pillarList.push({
         pos: [pos.x, pos.y - 1.62, pos.z],
         rotY: Math.atan2(tan.x, tan.z),
-      };
-    });
+      });
+    }
+
+    // Dead-end buffer stoppers at the starting tail (t = 0.004) and final terminus end (t = 0.996)
+    const startPt = curve.getPointAt(0.004);
+    const startTan = curve.getTangentAt(0.004).normalize();
+    const endPt = curve.getPointAt(0.996);
+    const endTan = curve.getTangentAt(0.996).normalize();
+    const bufferStops = [
+      { pos: [startPt.x, startPt.y + 0.06, startPt.z], rotY: Math.atan2(startTan.x, startTan.z) },
+      { pos: [endPt.x, endPt.y + 0.06, endPt.z], rotY: Math.atan2(endTan.x, endTan.z) + Math.PI },
+    ];
 
     // 8. Trackside signal boxes & crossing signs
     const envTs = [0.14, 0.33, 0.53, 0.73, 0.9];
@@ -216,11 +242,13 @@ export default function TrackSpline({ curve }) {
       const pos = curve.getPointAt(t);
       const tan = curve.getTangentAt(t).normalize();
       const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      const dir = idx % 2 === 0 ? 1 : -1;
+      // Place the 2nd signal (idx === 2, after Vertex) on the opposite side of the track
+      const dir = idx === 2 ? -1 : idx % 2 === 0 ? 1 : -1;
       const propPos = pos.clone().addScaledVector(side, dir * 1.55);
       return {
         pos: [propPos.x, propPos.y - 0.15, propPos.z],
         type: idx % 2 === 0 ? 'signal' : 'crossing',
+        signalImage: idx === 0 ? signal1Img : './stations/signal.png',
         rotY: Math.atan2(tan.x, tan.z),
       };
     });
@@ -235,6 +263,7 @@ export default function TrackSpline({ curve }) {
       rightRailGeo: rRailGeo,
       sleeperTransforms: sList,
       pillars: pillarList,
+      bufferStops,
       propsAlongTrack: envProps,
     };
   }, [curve]);
@@ -282,7 +311,7 @@ export default function TrackSpline({ curve }) {
         castShadow
         receiveShadow
       >
-        <boxGeometry args={[1.0, 0.065, 0.16]} />
+        <boxGeometry args={[0.78, 0.055, 0.13]} />
         <meshStandardMaterial color="#85583D" {...CLAY_PROPS} />
       </instancedMesh>
 
@@ -293,6 +322,48 @@ export default function TrackSpline({ curve }) {
       <mesh geometry={rightRailGeo} castShadow receiveShadow>
         <meshStandardMaterial color="#7A828A" roughness={0.32} metalness={0.65} />
       </mesh>
+
+      {/* Dead-End Railway Buffer Stoppers at Tail & Terminus */}
+      {bufferStops.map((stop, idx) => (
+        <group key={idx} position={stop.pos} rotation={[0, stop.rotY, 0]}>
+          {/* Left & Right Angled Iron A-Frame Legs */}
+          {[-0.25, 0.25].map((x, i) => (
+            <group key={i} position={[x, 0, 0]}>
+              <mesh position={[0, 0.22, -0.06]} rotation={[0.42, 0, 0]} castShadow>
+                <boxGeometry args={[0.07, 0.48, 0.08]} />
+                <meshStandardMaterial color="#4A4542" {...CLAY_PROPS} />
+              </mesh>
+              <mesh position={[0, 0.22, 0.14]} rotation={[-0.38, 0, 0]} castShadow>
+                <boxGeometry args={[0.07, 0.48, 0.08]} />
+                <meshStandardMaterial color="#4A4542" {...CLAY_PROPS} />
+              </mesh>
+            </group>
+          ))}
+          {/* Terracotta Red Bumper Beam */}
+          <RoundedBox
+            args={[0.88, 0.24, 0.16]}
+            radius={0.03}
+            smoothness={3}
+            position={[0, 0.36, 0.08]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
+          </RoundedBox>
+          {/* Mustard Yellow Caution Stripe */}
+          <mesh position={[0, 0.36, 0.165]}>
+            <boxGeometry args={[0.78, 0.07, 0.02]} />
+            <meshStandardMaterial color="#F6C343" {...CLAY_PROPS} />
+          </mesh>
+          {/* Twin Circular Buffer Pads */}
+          {[-0.24, 0.24].map((x, i) => (
+            <mesh key={i} position={[x, 0.36, 0.19]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <cylinderGeometry args={[0.08, 0.08, 0.06, 12]} />
+              <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
+            </mesh>
+          ))}
+        </group>
+      ))}
 
       {/* Two-Tone Beveled Stone Bridge Pillars */}
       {pillars.map((p, idx) => (
@@ -344,57 +415,42 @@ export default function TrackSpline({ curve }) {
         </group>
       ))}
 
-      {/* Trackside Signal Boxes & Crossing Signs */}
+      {/* Trackside Signal Sprites & Crossing Signs */}
       {propsAlongTrack.map((item, idx) => (
         <group key={idx} position={item.pos} rotation={[0, item.rotY, 0]}>
-          <mesh position={[0, -0.22, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.7, 0.55, 0.45, 14]} />
-            <meshStandardMaterial color="#8C6249" {...CLAY_PROPS} />
-          </mesh>
-          <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.72, 0.72, 0.14, 14]} />
-            <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
-          </mesh>
-
           {item.type === 'signal' ? (
-            <group position={[0, 0.1, 0]}>
-              <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.045, 0.055, 1.7, 10]} />
-                <meshStandardMaterial color="#4A4643" {...CLAY_PROPS} />
-              </mesh>
-              <RoundedBox
-                args={[0.24, 0.5, 0.18]}
-                radius={0.03}
-                position={[0, 1.55, 0.08]}
-                castShadow
-                receiveShadow
-              >
-                <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
-              </RoundedBox>
-              <mesh position={[0, 1.66, 0.18]}>
-                <sphereGeometry args={[0.055, 10, 10]} />
-                <meshStandardMaterial color="#22C55E" emissive="#22C55E" emissiveIntensity={1.2} />
-              </mesh>
-              <mesh position={[0, 1.46, 0.18]}>
-                <sphereGeometry args={[0.055, 10, 10]} />
-                <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
-              </mesh>
-            </group>
+            <FloatingProp phase={idx * 1.4}>
+              <IsometricSprite
+                imagePath={item.signalImage}
+                width={2.1}
+                offsetY={0.95}
+              />
+            </FloatingProp>
           ) : (
-            <group position={[0, 0.1, 0]}>
-              <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.04, 0.04, 1.4, 10]} />
+            <>
+              <mesh position={[0, -0.22, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.7, 0.55, 0.45, 14]} />
+                <meshStandardMaterial color="#8C6249" {...CLAY_PROPS} />
+              </mesh>
+              <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.72, 0.72, 0.14, 14]} />
                 <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
               </mesh>
-              <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, Math.PI / 4]} castShadow receiveShadow>
-                <boxGeometry args={[0.56, 0.1, 0.05]} />
-                <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
-              </mesh>
-              <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, -Math.PI / 4]} castShadow receiveShadow>
-                <boxGeometry args={[0.56, 0.1, 0.05]} />
-                <meshStandardMaterial color="#F6C343" {...CLAY_PROPS} />
-              </mesh>
-            </group>
+              <group position={[0, 0.1, 0]}>
+                <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
+                  <cylinderGeometry args={[0.04, 0.04, 1.4, 10]} />
+                  <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
+                </mesh>
+                <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, Math.PI / 4]} castShadow receiveShadow>
+                  <boxGeometry args={[0.56, 0.1, 0.05]} />
+                  <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
+                </mesh>
+                <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, -Math.PI / 4]} castShadow receiveShadow>
+                  <boxGeometry args={[0.56, 0.1, 0.05]} />
+                  <meshStandardMaterial color="#F6C343" {...CLAY_PROPS} />
+                </mesh>
+              </group>
+            </>
           )}
         </group>
       ))}

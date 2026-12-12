@@ -47,20 +47,26 @@ export default function TicketCard({
   return (
     <aside
       aria-label={`Station ticket for ${station.name}`}
-      className={`fixed z-20 transition-all duration-500 ease-out
-        bottom-20 left-4 right-4 md:left-auto md:right-8 md:bottom-auto md:top-1/2 md:-translate-y-1/2
-        ${station.isAboutCard ? 'md:w-[340px]' : 'md:w-[235px]'}
-        ${
-          visible
-            ? 'opacity-100 translate-y-0 md:translate-x-0 pointer-events-auto'
-            : 'opacity-0 translate-y-6 md:translate-y-[-50%] md:translate-x-8 pointer-events-none'
-        }`}
+      className={`fixed z-30 transition-opacity duration-300
+        bottom-20 left-4 right-4 md:left-auto md:right-6 md:bottom-auto md:top-6
+        ${station.isAboutCard ? 'md:w-[355px]' : 'md:w-[272px]'}
+        ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
     >
-      <div className="ticket-notched overflow-hidden">
-        {/* Terracotta Top Strip */}
-        <div className="h-2.5 w-full bg-[#B84A39]" />
+      {/* Prominent Thermal Ticket Printer Slot Bar (acts as top mask lip) */}
+      <div className="-mx-2 h-3.5 rounded-full bg-[#2B2927] shadow-md flex items-center justify-center px-3 relative z-20">
+        <div className="w-full h-1 rounded-full bg-black/60" />
+      </div>
 
-        <div className="px-5 py-4">
+      {/* Overflow-hidden Mask Starting at Half-Bar so Ticket Emerges Strictly Out of the Slot */}
+      <div className="-mt-2 pt-1 overflow-hidden">
+        <div
+          key={`${station.id}-${visible ? 'in' : 'out'}`}
+          className={`ticket-notched overflow-hidden ${visible ? 'animate-ticket-print' : ''}`}
+        >
+          {/* Terracotta Top Strip */}
+          <div className="h-3 w-full bg-[#B84A39]" />
+
+          <div className="px-6 py-5">
           {/* Station 01: Professional Summary & 4-Pillar Card */}
           {station.isAboutCard ? (
             <div className="space-y-3">
@@ -205,6 +211,7 @@ export default function TicketCard({
               </button>
             </div>
           )}
+          </div>
         </div>
       </div>
     </aside>

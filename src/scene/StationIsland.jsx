@@ -126,7 +126,7 @@ function createRoundedSlabGeometry(width, depth, radius, thickness, bevel = 0.14
  * background with anti-aliased edge feathering, and displays it on a camera-facing
  * Billboard inside the 3D scene so the 3D train & track glide right in front of it!
  */
-function IsometricSprite({ imagePath, width = 8.2, offsetY = 1.65 }) {
+export function IsometricSprite({ imagePath, width = 8.2, offsetY = 1.65 }) {
   const [textureData, setTextureData] = useState(null);
 
   useEffect(() => {
@@ -294,15 +294,17 @@ export default function StationIsland({
         )}
       </group>
 
-      {/* Soft Grounded ContactShadows */}
-      <ContactShadows
-        position={[0, -0.96, 0]}
-        opacity={0.35}
-        scale={Math.max(radiusX, radiusZ) * 3.2}
-        blur={2.4}
-        far={3.8}
-        color="#6B4B38"
-      />
+      {/* Soft Grounded ContactShadows (hidden for 2.5D sprites that already have baked shadows) */}
+      {!imagePath && (
+        <ContactShadows
+          position={[0, -0.96, 0]}
+          opacity={0.35}
+          scale={Math.max(radiusX, radiusZ) * 3.2}
+          blur={2.4}
+          far={3.8}
+          color="#6B4B38"
+        />
+      )}
     </group>
   );
 }
