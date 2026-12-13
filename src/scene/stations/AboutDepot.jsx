@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import StationIsland, { CLAY, ClayTree, ClayBush } from '../StationIsland.jsx';
-import station2SummaryImg from '../../../images/station2_summary.png';
+import station2SummaryImg from '../../../images/station2_summary.png?v=2';
 
 export default function AboutDepot() {
   const figmaPinRef = useRef();
@@ -15,12 +15,12 @@ export default function AboutDepot() {
 
   return (
     <StationIsland
-      position={[13.6, 0.85, -16.8]}
+      position={[12.6, 0.9, -17.6]}
       radiusX={3.9}
       radiusZ={3.3}
       imagePath={station2SummaryImg}
-      imageWidth={9.6}
-      imageOffsetY={2.0}
+      imageWidth={11.2}
+      imageOffsetY={2.25}
       modelPath="/models/station-depot.glb"
     >
       {/* Designer Studio Floor Rug */}

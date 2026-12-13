@@ -323,45 +323,111 @@ export default function TrackSpline({ curve }) {
         <meshStandardMaterial color="#7A828A" roughness={0.32} metalness={0.65} />
       </mesh>
 
-      {/* Dead-End Railway Buffer Stoppers at Tail & Terminus */}
+      {/* Heavy Realistic Clay Dead-End Railway Buffer Stoppers at Tail & Terminus */}
       {bufferStops.map((stop, idx) => (
-        <group key={idx} position={stop.pos} rotation={[0, stop.rotY, 0]}>
-          {/* Left & Right Angled Iron A-Frame Legs */}
-          {[-0.25, 0.25].map((x, i) => (
-            <group key={i} position={[x, 0, 0]}>
-              <mesh position={[0, 0.22, -0.06]} rotation={[0.42, 0, 0]} castShadow>
-                <boxGeometry args={[0.07, 0.48, 0.08]} />
-                <meshStandardMaterial color="#4A4542" {...CLAY_PROPS} />
-              </mesh>
-              <mesh position={[0, 0.22, 0.14]} rotation={[-0.38, 0, 0]} castShadow>
-                <boxGeometry args={[0.07, 0.48, 0.08]} />
-                <meshStandardMaterial color="#4A4542" {...CLAY_PROPS} />
-              </mesh>
-            </group>
-          ))}
-          {/* Terracotta Red Bumper Beam */}
+        <group key={idx} position={stop.pos} rotation={[0, stop.rotY, 0]} scale={1.32}>
+          {/* Heavy Concrete Anchor Block Capping the End of the Viaduct */}
           <RoundedBox
-            args={[0.88, 0.24, 0.16]}
+            args={[1.02, 0.34, 0.52]}
+            radius={0.04}
+            smoothness={3}
+            position={[0, 0.14, -0.18]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color="#D5C3AC" {...CLAY_PROPS} />
+          </RoundedBox>
+          <RoundedBox
+            args={[0.96, 0.16, 0.42]}
             radius={0.03}
             smoothness={3}
-            position={[0, 0.36, 0.08]}
+            position={[0, 0.36, -0.2]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color="#C3AF96" {...CLAY_PROPS} />
+          </RoundedBox>
+
+          {/* Heavy Angled Steel A-Frame Rail Trusses */}
+          {[-0.26, 0.26].map((x, i) => (
+            <group key={i} position={[x, 0, 0]}>
+              <mesh position={[0, 0.32, -0.1]} rotation={[0.45, 0, 0]} castShadow>
+                <boxGeometry args={[0.09, 0.72, 0.1]} />
+                <meshStandardMaterial color="#3E3A37" {...CLAY_PROPS} />
+              </mesh>
+              <mesh position={[0, 0.32, 0.22]} rotation={[-0.45, 0, 0]} castShadow>
+                <boxGeometry args={[0.09, 0.72, 0.1]} />
+                <meshStandardMaterial color="#3E3A37" {...CLAY_PROPS} />
+              </mesh>
+              {/* Rail Clamp Base */}
+              <RoundedBox args={[0.16, 0.08, 0.56]} radius={0.02} position={[0, 0.04, 0.08]} castShadow>
+                <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
+              </RoundedBox>
+            </group>
+          ))}
+
+          {/* Steel Cross-Brace */}
+          <mesh position={[0, 0.26, 0.06]} castShadow>
+            <boxGeometry args={[0.62, 0.07, 0.07]} />
+            <meshStandardMaterial color="#4A4542" {...CLAY_PROPS} />
+          </mesh>
+
+          {/* Large Chunky Terracotta-Red Main Bumper Beam */}
+          <RoundedBox
+            args={[1.04, 0.32, 0.2]}
+            radius={0.04}
+            smoothness={3}
+            position={[0, 0.54, 0.1]}
             castShadow
             receiveShadow
           >
             <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
           </RoundedBox>
-          {/* Mustard Yellow Caution Stripe */}
-          <mesh position={[0, 0.36, 0.165]}>
-            <boxGeometry args={[0.78, 0.07, 0.02]} />
-            <meshStandardMaterial color="#F6C343" {...CLAY_PROPS} />
+
+          {/* Cream & Mustard Caution Bands on Bumper Face */}
+          <mesh position={[0, 0.54, 0.205]}>
+            <boxGeometry args={[0.92, 0.12, 0.02]} />
+            <meshStandardMaterial color="#FFF8EE" {...CLAY_PROPS} />
           </mesh>
-          {/* Twin Circular Buffer Pads */}
-          {[-0.24, 0.24].map((x, i) => (
-            <mesh key={i} position={[x, 0.36, 0.19]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-              <cylinderGeometry args={[0.08, 0.08, 0.06, 12]} />
-              <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
+          {[-0.3, 0, 0.3].map((x, i) => (
+            <mesh key={i} position={[x, 0.54, 0.215]}>
+              <boxGeometry args={[0.14, 0.12, 0.02]} />
+              <meshStandardMaterial color="#F6C343" {...CLAY_PROPS} />
             </mesh>
           ))}
+
+          {/* Twin Heavy Hydraulic Buffer Pistons & Circular Rubber Pads */}
+          {[-0.27, 0.27].map((x, i) => (
+            <group key={i} position={[x, 0.54, 0.25]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <cylinderGeometry args={[0.065, 0.08, 0.14, 12]} />
+                <meshStandardMaterial color="#595450" roughness={0.45} metalness={0.4} />
+              </mesh>
+              <mesh position={[0, 0, 0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <cylinderGeometry args={[0.12, 0.12, 0.06, 16]} />
+                <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Classic Glowing Red End-of-Line Stop Lantern on Top */}
+          <group position={[0, 0.82, 0.08]}>
+            <mesh position={[0, -0.08, 0]} castShadow>
+              <cylinderGeometry args={[0.04, 0.05, 0.14, 10]} />
+              <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
+            </mesh>
+            <RoundedBox args={[0.18, 0.22, 0.16]} radius={0.03} castShadow>
+              <meshStandardMaterial color="#2B2927" {...CLAY_PROPS} />
+            </RoundedBox>
+            <mesh position={[0, 0, 0.085]}>
+              <sphereGeometry args={[0.055, 12, 12]} />
+              <meshStandardMaterial
+                color="#EF4444"
+                emissive="#EF4444"
+                emissiveIntensity={1.8}
+              />
+            </mesh>
+          </group>
         </group>
       ))}
 

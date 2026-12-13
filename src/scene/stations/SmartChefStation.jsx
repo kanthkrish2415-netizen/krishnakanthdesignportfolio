@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import StationIsland, { CLAY, ClayTree, ClayBush } from '../StationIsland.jsx';
+import station4SmartChefImg from '../../../images/station4_smartchef.png?v=2';
 
 export default function SmartChefStation() {
   const steamRef = useRef();
@@ -26,9 +27,12 @@ export default function SmartChefStation() {
 
   return (
     <StationIsland
-      position={[16, 0.9, -53]}
+      position={[11.2, 1.15, -55.8]}
       radiusX={4.1}
       radiusZ={3.7}
+      imagePath={station4SmartChefImg}
+      imageWidth={12.4}
+      imageOffsetY={2.55}
       modelPath="/models/station-smartchef.glb"
     >
       {/* Massive Tilted Clay Mobile Mock-up */}

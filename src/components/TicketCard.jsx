@@ -52,21 +52,23 @@ export default function TicketCard({
         ${station.isAboutCard ? 'md:w-[355px]' : 'md:w-[272px]'}
         ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
     >
-      {/* Prominent Thermal Ticket Printer Slot Bar (acts as top mask lip) */}
-      <div className="-mx-2 h-3.5 rounded-full bg-[#2B2927] shadow-md flex items-center justify-center px-3 relative z-20">
-        <div className="w-full h-1 rounded-full bg-black/60" />
-      </div>
+      {/* Thermal Ticket Printer Housing — Ticket Emerges Directly Out of the Inner Dark Slit */}
+      <div className="relative">
+        {/* Outer Printer Bezel + Inner Dark Slot Hole */}
+        <div className="-mx-2.5 h-4 rounded-full bg-[#2B2927] shadow-md flex items-center justify-center px-3 relative z-10">
+          <div className="w-full h-1.5 rounded-full bg-[#0E0D0C] shadow-inner" />
+        </div>
 
-      {/* Overflow-hidden Mask Starting at Half-Bar so Ticket Emerges Strictly Out of the Slot */}
-      <div className="-mt-2 pt-1 overflow-hidden">
-        <div
-          key={`${station.id}-${visible ? 'in' : 'out'}`}
-          className={`ticket-notched overflow-hidden ${visible ? 'animate-ticket-print' : ''}`}
-        >
-          {/* Terracotta Top Strip */}
-          <div className="h-3 w-full bg-[#B84A39]" />
+        {/* Overflow-hidden Mask Starting Right Inside the Dark Slit (z-20 in front of lower bezel lip) */}
+        <div className="-mt-[9px] relative z-20 overflow-hidden">
+          <div
+            key={`${station.id}-${visible ? 'in' : 'out'}`}
+            className={`ticket-notched !rounded-t-none overflow-hidden ${visible ? 'animate-ticket-print' : ''}`}
+          >
+            {/* Subtle Inner Slot Shadow Cast on Top of the Paper */}
+            <div className="h-3 w-full bg-[#B84A39] shadow-[inset_0_3px_4px_rgba(0,0,0,0.3)]" />
 
-          <div className="px-6 py-5">
+            <div className="px-6 py-5">
           {/* Station 01: Professional Summary & 4-Pillar Card */}
           {station.isAboutCard ? (
             <div className="space-y-3">
@@ -211,6 +213,7 @@ export default function TicketCard({
               </button>
             </div>
           )}
+            </div>
           </div>
         </div>
       </div>

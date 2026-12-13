@@ -1,15 +1,16 @@
 import React from 'react';
 import StationIsland, { CLAY, ClayPalm, ClayBush } from '../StationIsland.jsx';
+import station1MasImg from '../../../images/stattion1_train_station.png?v=2';
 
 export default function MasStation() {
   return (
     <StationIsland
-      position={[-0.7, 0.35, -1.2]}
+      position={[-0.6, 0.35, -1.5]}
       radiusX={4.4}
       radiusZ={3.6}
-      imagePath="./stations/station-mas.jpg"
-      imageWidth={12.8}
-      imageOffsetY={2.55}
+      imagePath={station1MasImg}
+      imageWidth={13.4}
+      imageOffsetY={2.65}
       modelPath="./models/station-mas.glb"
     >
       {/* Main Chennai Central Heritage Red-Brick Clock Tower */}

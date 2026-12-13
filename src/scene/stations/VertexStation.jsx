@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import StationIsland, { CLAY, ClayTree, ClayBush } from '../StationIsland.jsx';
+import station3VertexImg from '../../../images/station3_vertex.png';
 
 function OfficeDesk({ position, rotation = [0, 0, 0] }) {
   return (
@@ -50,9 +51,12 @@ export default function VertexStation() {
 
   return (
     <StationIsland
-      position={[-3, 1.2, -34]}
+      position={[0.2, 1.4, -36.2]}
       radiusX={4.2}
       radiusZ={3.6}
+      imagePath={station3VertexImg}
+      imageWidth={11.0}
+      imageOffsetY={2.3}
       modelPath="/models/station-vertex.glb"
     >
       {/* Gigantic "VERTEX UNIFYING WORKFLOWS" Billboard */}

@@ -98,9 +98,10 @@ function CharacterModel({ targetHeight = 3.6, baseRotationY = 0.78 }) {
         if (child.material) {
           const mats = Array.isArray(child.material) ? child.material : [child.material];
           mats.forEach((m) => {
-            m.roughness = Math.max(m.roughness ?? 0.8, 0.74);
-            m.metalness = Math.min(m.metalness ?? 0.05, 0.08);
-            m.envMapIntensity = 0.85;
+            m.roughness = 0.92;
+            m.metalness = 0.0;
+            m.flatShading = false;
+            m.envMapIntensity = 1.15;
             m.needsUpdate = true;
           });
         }
@@ -183,6 +184,13 @@ function CharacterModel({ targetHeight = 3.6, baseRotationY = 0.78 }) {
       clearTimeout(t2);
     };
   }, []);
+
+  // Auto fade-out speech bubble 1 second after it finishes appearing
+  useEffect(() => {
+    if (!showComment) return;
+    const hideTimer = setTimeout(() => setShowComment(false), 1500);
+    return () => clearTimeout(hideTimer);
+  }, [showComment, commentIndex]);
 
   // Global pointer move / up listeners for silky 360° left/right + up/down dragging
   useEffect(() => {
@@ -315,13 +323,17 @@ function CharacterModel({ targetHeight = 3.6, baseRotationY = 0.78 }) {
         <primitive object={normalizedScene} />
       </group>
 
-      {/* Smooth Speech Bubble Above His Head When Facing the Track */}
-      <Html position={[0, targetHeight + 0.55, 0]} center style={{ pointerEvents: 'none' }}>
+      {/* Even, Soft Wrap-Around Studio Fill (Torso & Lower Bounce — Zero Head Hotspot) */}
+      <pointLight position={[3.0, 1.9, 3.6]} intensity={1.45} distance={12} decay={1.2} color="#FFF6E8" />
+      <pointLight position={[-2.6, 0.9, 3.4]} intensity={1.1} distance={11} decay={1.2} color="#FFF0DB" />
+
+      {/* Smooth Speech Bubble Aligned to the Right of His Face */}
+      <Html position={[1.15, targetHeight * 0.82, -1.15]} style={{ pointerEvents: 'none' }}>
         <div
-          className={`whitespace-nowrap rounded-2xl rounded-bl-sm bg-white/95 backdrop-blur-sm px-3.5 py-2 shadow-md border border-[#8C6249]/15 transition-all duration-500 ease-out select-none ${
+          className={`-translate-y-1/2 whitespace-nowrap rounded-2xl rounded-bl-sm bg-white/95 backdrop-blur-sm px-3.5 py-2 shadow-md border border-[#8C6249]/15 transition-all duration-500 ease-out select-none ${
             showComment
-              ? 'opacity-100 translate-y-0 scale-100'
-              : 'opacity-0 translate-y-2 scale-95'
+              ? 'opacity-100 translate-x-0 scale-100'
+              : 'opacity-0 -translate-x-2 scale-95'
           }`}
         >
           <p className="font-sans text-xs font-semibold text-[#2B2927]">
@@ -329,10 +341,11 @@ function CharacterModel({ targetHeight = 3.6, baseRotationY = 0.78 }) {
           </p>
         </div>
       </Html>
-      {/* Quick Playful Fade-In / Fade-Out Hint Below His Feet */}
-      <Html position={[0, -0.45, 0]} center style={{ pointerEvents: 'none' }}>
+
+      {/* Quick Playful Fade-In / Fade-Out Hint Cleanly Below His Shoes */}
+      <Html position={[0, -0.95, 0]} center style={{ pointerEvents: 'none' }}>
         <p
-          className={`whitespace-nowrap font-mono text-[10px] tracking-wider lowercase text-[#2B2927]/55 transition-all duration-500 ease-out select-none ${
+          className={`whitespace-nowrap font-mono text-[10px] tracking-wider lowercase text-[#2B2927]/60 transition-all duration-500 ease-out select-none ${
             showHint ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
           }`}
         >

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import TrackSpline, { createChennaiTrackCurve } from './TrackSpline.jsx';
 import Train from './Train.jsx';
 import PilotCharacter from './PilotCharacter.jsx';
+import TracksideBenches from './TracksideBenches.jsx';
 import MasStation from './stations/MasStation.jsx';
 import AboutDepot from './stations/AboutDepot.jsx';
 import VertexStation from './stations/VertexStation.jsx';
@@ -165,6 +166,9 @@ function SceneContent({ scrollProgressRef }) {
 
       {/* Continuous Elevated Clay & Wood Viaduct */}
       <TrackSpline curve={curve} />
+
+      {/* Floating Station Character Cameos (Vertex, Smart Chef, Showreel) */}
+      <TracksideBenches />
 
       {/* Moving Vintage Chennai EMU Train */}
       <Train curve={curve} smoothProgressRef={smoothProgressRef} />
