@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whisker &amp; Hearth — Small-Batch Feline Nutrition</title>
+  <meta name="description" content="Slow-baked, veterinarian-formulated cat food made from wild Alaskan salmon, pasture-raised poultry, and gentle botanicals alongside our interactive 3D companion." />
+  <meta property="og:title" content="Whisker &amp; Hearth — Small-Batch Feline Nutrition" />
+  <meta property="og:description" content="Slow-baked, veterinarian-formulated cat food made from wild Alaskan salmon, pasture-raised poultry, and gentle botanicals." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/main-CgLquVx7.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/OrbitControls-C1Y46LKW.js">
+  <link rel="stylesheet" crossorigin href="./assets/OrbitControls-DgxPqYSV.css">
+</head>
+<body>
+  <div class="landing-shell">
+    <!-- Strict 3-Zone Top Navigation Bar -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#overview" id="brand-home-link" class="brand-wordmark">Whisker &amp; Hearth</a>
+
+        <nav class="main-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-link active" data-pane="overview" aria-current="page">Overview</button>
+          <button type="button" class="nav-link" data-pane="recipes">Recipes</button>
+          <button type="button" class="nav-link" data-pane="ingredients">Ingredients</button>
+          <button type="button" class="nav-link" data-pane="nutrition">Nutrition</button>
+        </nav>
+
+        <div class="header-action">
+          <button type="button" id="header-trial-btn" class="btn-primary">Start Trial Box</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Focused Single-Screen Editorial Landing Stage -->
+    <main class="landing-main">
+      <div class="container landing-container">
+        <div class="hero-grid">
+          <!-- Left Editorial Column (Clean Landing Info + Interactive Taste Test) -->
+          <div class="hero-content">
+            <!-- Pane 1: Flagship Hero Overview (Default) -->
+            <section class="content-pane active" data-pane-panel="overview" aria-label="Brand Overview">
+              <p class="kicker">Small-batch feline nutrition <span aria-hidden="true">·</span> Veterinarian formulated</p>
+              <h1 class="hero-title">Whole-food meals your cat will actually purr for.</h1>
+              <p class="hero-subtitle">
+                We gently slow-bake wild Alaskan salmon, pasture-raised poultry, and organic digestive botanicals at 185°F so every bowl delivers bioavailable protein, soft coat omegas, and natural crunch.
+              </p>
+
+              <div class="taste-test-block" aria-label="Interactive Taste Test">
+                <div class="taste-test-header">
+                  <span class="taste-test-label">Toss a sample to Mochi</span>
+                  <span id="taste-status" class="taste-test-meta" aria-live="polite">Select a flavor to feed</span>
+                </div>
+                <div class="taste-test-grid" id="hero-taste-buttons" role="group" aria-label="Recipe treat selector"></div>
+              </div>
+
+              <div class="hero-cta-row">
+                <button type="button" id="hero-trial-btn" class="btn-primary btn-lg">Start 14-Day Trial — $29</button>
+                <button type="button" id="hero-recipes-link" class="btn-link">View recipes</button>
+              </div>
+
+              <form id="trial-signup-form" class="inline-trial-form" novalidate hidden>
+                <label for="trial-email" class="trial-form-label">Enter your email to reserve a customized 14-day starter box (free shipping + scoop).</label>
+                <div class="trial-input-row">
+                  <input
+                    id="trial-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    required
+                    class="text-input"
+                  />
+                  <button type="submit" class="btn-primary">Reserve Box</button>
+                </div>
+                <p id="trial-feedback" class="form-feedback" aria-live="polite"></p>
+              </form>
+            </section>
+
+            <!-- Pane 2: Signature Recipes -->
+            <section class="content-pane" data-pane-panel="recipes" aria-label="Signature Recipes" hidden>
+              <p class="kicker">Signature pantry <span aria-hidden="true">·</span> Baked weekly in Portland</p>
+              <h2 class="pane-title">Three slow-baked recipes built for obligate carnivores.</h2>
+              <div id="compact-recipes-list" class="compact-recipes-list"></div>
+              <div class="pane-footer-row">
+                <button type="button" class="btn-link" data-switch-pane="overview">Back to overview</button>
+              </div>
+            </section>
+
+            <!-- Pane 3: Ingredient Craftsmanship -->
+            <section class="content-pane" data-pane-panel="ingredients" aria-label="Ingredient Sourcing" hidden>
+              <p class="kicker">Ingredient transparency <span aria-hidden="true">·</span> Human-grade kitchen</p>
+              <h2 class="pane-title">Whole kitchen ingredients, never extruded at industrial heat.</h2>
+              <div class="compact-craft-media">
+                <img
+                  id="kitchen-craft-img"
+                  src=""
+                  alt="Fresh wild salmon fillet, roasted heirloom pumpkin, golden flaxseed, sea kelp, and chamomile on a pale limestone table"
+                  referrerpolicy="no-referrer"
+                  class="compact-craft-img"
+                />
+              </div>
+              <ol class="compact-pillars">
+                <li><strong>01. Wild-caught &amp; pasture-raised.</strong> MSC Alaskan salmon and GAP-rated chicken lead every batch.</li>
+                <li><strong>02. Gentle 185°F oven bake.</strong> Locks in cold-pressed omega-3 oils and natural taurine for coat luster.</li>
+                <li><strong>03. Prebiotic botanicals.</strong> Pumpkin, chicory root, and chamomile keep sensitive stomachs calm.</li>
+              </ol>
+              <div class="pane-footer-row">
+                <button type="button" class="btn-link" data-switch-pane="overview">Back to overview</button>
+              </div>
+            </section>
+
+            <!-- Pane 4: Guaranteed Nutrition -->
+            <section class="content-pane" data-pane-panel="nutrition" aria-label="Nutritional Analysis" hidden>
+              <p class="kicker">Guaranteed analysis <span aria-hidden="true">·</span> Dry-matter basis</p>
+              <h2 class="pane-title">Independent lab benchmarks compared to store kibble.</h2>
+              <div class="compact-table-wrap">
+                <table class="nutrition-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nutrient</th>
+                      <th scope="col">Whisker &amp; Hearth</th>
+                      <th scope="col">Store Kibble</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Crude Protein (min)</td>
+                      <td class="highlight-cell tabular">42.5%</td>
+                      <td class="muted-cell tabular">30.0%</td>
+                    </tr>
+                    <tr>
+                      <td>Animal-Sourced Protein</td>
+                      <td class="highlight-cell tabular">92.0%</td>
+                      <td class="muted-cell tabular">48.0%</td>
+                    </tr>
+                    <tr>
+                      <td>Omega-3 (EPA + DHA)</td>
+                      <td class="highlight-cell tabular">1.45%</td>
+                      <td class="muted-cell tabular">0.25%</td>
+                    </tr>
+                    <tr>
+                      <td>Natural Taurine</td>
+                      <td class="highlight-cell tabular">0.32%</td>
+                      <td class="muted-cell tabular">0.12%</td>
+                    </tr>
+                    <tr>
+                      <td>Carbohydrate Load</td>
+                      <td class="highlight-cell tabular">14.0%</td>
+                      <td class="muted-cell tabular">38.0%</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pane-footer-row">
+                <button type="button" class="btn-link" data-switch-pane="overview">Back to overview</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Column: Soft-Lit Interactive 3D Cat Stage -->
+          <div class="hero-stage-wrap">
+            <div id="hero-cat-stage" class="hero-cat-stage" aria-label="Interactive 3D Cat Pet">
+              <div id="canvas-container" class="cat-canvas-host"></div>
+              <div class="stage-footer">
+                <span class="stage-hint">Stroke fur to pet <span aria-hidden="true">·</span> Click bowl to feed <span aria-hidden="true">·</span> Drag to turn</span>
+                <button type="button" id="sound-toggle-btn" class="stage-sound-btn" aria-pressed="true">Sound: On</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clean 4-Column Nutritional Highlights Strip -->
+        <dl class="proof-strip" aria-label="Key Nutritional Standards">
+          <div class="proof-item">
+            <dt class="proof-metric tabular">92%</dt>
+            <dd class="proof-desc">Animal-first protein from wild fish and pasture poultry</dd>
+          </div>
+          <div class="proof-item">
+            <dt class="proof-metric tabular">185°F</dt>
+            <dd class="proof-desc">Low-heat slow bake protects natural taurine and omegas</dd>
+          </div>
+          <div class="proof-item">
+            <dt class="proof-metric tabular">0%</dt>
+            <dd class="proof-desc">Corn, wheat, soy, or artificial rendered meat meal</dd>
+          </div>
+          <div class="proof-item">
+            <dt class="proof-metric tabular">14-Day</dt>
+            <dd class="proof-desc">Empty-bowl guarantee on every first starter box</dd>
+          </div>
+        </dl>
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>

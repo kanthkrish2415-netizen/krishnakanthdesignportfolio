@@ -168,8 +168,8 @@ export default function AmbientSkyProps() {
       })}
 
       {/* Custom High-Craft Floating Hills — Each Used Once */}
-      <group position={[-15.2, 5.2, -74.5]}>
-        <IsometricSprite imagePath={customHill2Img} width={6.8} offsetY={0} />
+      <group position={[-17.6, 5.2, -73.2]}>
+        <IsometricSprite imagePath={customHill2Img} width={8.6} offsetY={0} />
       </group>
       <group position={[-8.5, 2.2, -104.5]}>
         <IsometricSprite imagePath={customHill1Img} width={7.4} offsetY={0} />

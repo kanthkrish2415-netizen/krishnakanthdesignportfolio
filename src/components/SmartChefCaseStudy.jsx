@@ -228,31 +228,13 @@ export default function SmartChefCaseStudy({ onClose, onOpenVertex }) {
 
         {/* 02 // RESEARCH FINDINGS & OPPORTUNITIES */}
         <section id="sc-findings" className="scroll-mt-24 space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-2">
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#B84A39]">
-                02 // Research &amp; Findings
-              </p>
-              <h2 className="font-display text-4xl md:text-5xl font-extrabold uppercase leading-tight text-[#2B2927]">
-                Three friction points across <span className="text-[#8C6249]">the cooking journey.</span>
-              </h2>
-              <p className="text-sm md:text-base text-[#2B2927]/75 max-w-xl pt-1">
-                From empty-fridge panic to overwhelming recipe piles, users were hitting friction right before they even turned on the stove.
-              </p>
-            </div>
-
-            <div className="lg:col-span-5">
-              <figure className="rounded-3xl bg-[#FFFDF9] border border-[#8C6249]/20 p-3 shadow-sm">
-                <img
-                  src="./assets/food-app/clay-problem.jpg"
-                  alt="Clay diorama showing recipe overload and empty fridge friction"
-                  className="w-full h-52 object-cover rounded-2xl"
-                />
-                <figcaption className="pt-2.5 px-2 font-handwritten text-xl text-[#B84A39]">
-                  Before: empty fridge, recipe overload &amp; kitchen stress
-                </figcaption>
-              </figure>
-            </div>
+          <div className="max-w-3xl space-y-2">
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#B84A39]">
+              02 // Research &amp; Findings
+            </p>
+            <h2 className="font-display text-4xl md:text-5xl font-extrabold uppercase leading-tight text-[#2B2927]">
+              Three friction points across <span className="text-[#8C6249]">the cooking journey.</span>
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -532,30 +514,6 @@ export default function SmartChefCaseStudy({ onClose, onOpenVertex }) {
 
         {/* 05 // USER + BUSINESS VALUE */}
         <section id="sc-value" className="scroll-mt-24 space-y-10 pb-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-2">
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#2E7D5B]">
-                05 // User + Business Value
-              </p>
-              <h2 className="font-display text-4xl md:text-5xl font-extrabold uppercase leading-tight text-[#2B2927]">
-                Effortless cooking, <span className="text-[#8C6249]">natural growth.</span>
-              </h2>
-            </div>
-
-            <div className="lg:col-span-5">
-              <figure className="rounded-3xl bg-[#FFFDF9] border border-[#8C6249]/20 p-3 shadow-sm">
-                <img
-                  src="./assets/food-app/clay-solution.png"
-                  alt="Clay diorama showing calm cooking and 10-minute grocery delivery"
-                  className="w-full h-48 object-cover rounded-2xl"
-                />
-                <figcaption className="pt-2.5 px-2 font-handwritten text-xl text-[#2E7D5B]">
-                  After: joyful cooking + 10-min grocery delivery
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-3xl bg-[#FFFDF9] border border-[#8C6249]/20 p-7 shadow-sm space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full bg-[#B84A39]/10 text-[#B84A39] px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest">

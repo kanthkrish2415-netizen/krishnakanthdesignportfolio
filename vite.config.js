@@ -10,9 +10,12 @@ export default defineConfig({
     watch: {
       ignored: [
         '**/public/models/**',
+        '**/public/assets/**',
         '**/images/**',
         '**/Smart chef mobile app/**',
         '**/old portfolio/**',
+        '**/Assets for motion/**',
+        '**/Assets/**',
       ],
     },
   },
