@@ -132,17 +132,27 @@ export function IsometricSprite({ imagePath, width = 8.2, offsetY = 1.65 }) {
   useEffect(() => {
     if (!imagePath) return;
     let cancelled = false;
+    let createdTex = null;
+
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       if (cancelled) return;
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
 
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      // Downscale oversized PNGs to max 1024px so CPU white-keying is 8x faster
+      // and WebGL GPU VRAM stays tiny (prevents WebGL context loss / blank screen!)
+      const MAX_DIM = 1024;
+      const scale = Math.min(1, MAX_DIM / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
 
       // Smoothly remove pure white background with soft edge feathering
@@ -157,7 +167,6 @@ export function IsometricSprite({ imagePath, width = 8.2, offsetY = 1.65 }) {
         if (minC > 246 && sat < 14) {
           data[i + 3] = 0;
         } else if (minC > 232 && sat < 20) {
-          // Soft alpha feather along outer rim
           const alpha = Math.max(0, Math.min(255, Math.round(((246 - minC) / 14) * 255)));
           data[i + 3] = alpha;
         }
@@ -166,15 +175,18 @@ export function IsometricSprite({ imagePath, width = 8.2, offsetY = 1.65 }) {
       ctx.putImageData(imgData, 0, 0);
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
+      tex.anisotropy = 4;
+      tex.generateMipmaps = true;
       tex.needsUpdate = true;
+      createdTex = tex;
 
-      setTextureData({ tex, aspect: img.width / img.height });
+      setTextureData({ tex, aspect: w / h });
     };
     img.src = imagePath;
 
     return () => {
       cancelled = true;
+      if (createdTex) createdTex.dispose();
     };
   }, [imagePath]);
 
@@ -206,6 +218,8 @@ export default function StationIsland({
   imagePath,
   imageWidth = 8.4,
   imageOffsetY = 1.65,
+  disableHover = false,
+  disableFloat = false,
   children,
 }) {
   const islandGroupRef = useRef();
@@ -220,8 +234,9 @@ export default function StationIsland({
   useFrame((state, delta) => {
     if (!islandGroupRef.current) return;
     const t = state.clock.elapsedTime;
-    const targetY = Math.sin(t * 1.15 + floatPhase) * 0.08 + (hovered ? 0.14 : 0);
-    const targetScale = hovered ? 1.035 : 1.0;
+    const baseFloatY = disableFloat ? 0 : Math.sin(t * 1.15 + floatPhase) * 0.08;
+    const targetY = baseFloatY + (!disableHover && hovered ? 0.14 : 0);
+    const targetScale = !disableHover && hovered ? 1.035 : 1.0;
 
     islandGroupRef.current.position.y = THREE.MathUtils.damp(
       islandGroupRef.current.position.y,
@@ -229,7 +244,9 @@ export default function StationIsland({
       5,
       delta
     );
-    islandGroupRef.current.rotation.z = Math.sin(t * 0.7 + floatPhase) * 0.012;
+    islandGroupRef.current.rotation.z = disableFloat
+      ? 0
+      : Math.sin(t * 0.7 + floatPhase) * 0.012;
     const s = THREE.MathUtils.damp(islandGroupRef.current.scale.x, targetScale, 6, delta);
     islandGroupRef.current.scale.setScalar(s);
   });
@@ -250,11 +267,13 @@ export default function StationIsland({
       <group
         ref={islandGroupRef}
         onPointerOver={(e) => {
+          if (disableHover) return;
           e.stopPropagation();
           setHovered(true);
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
+          if (disableHover) return;
           setHovered(false);
           document.body.style.cursor = 'auto';
         }}

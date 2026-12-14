@@ -3,3 +3,5 @@ dist
 .DS_Store
 *.log
 old portfolio/
+Smart chef mobile app/node_modules/
+Smart chef mobile app/dist/

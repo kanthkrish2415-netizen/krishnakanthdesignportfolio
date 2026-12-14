@@ -159,7 +159,7 @@ function EmuCoach({ isLead = false, wheelRefs, wheelStartIndex = 0 }) {
 }
 
 const COACH_COUNT = 3;
-const CAR_SPACING_T = 0.0128;
+const CAR_SPACING_T = 0.0108;
 
 export default function Train({ curve, smoothProgressRef }) {
   const leadRef = useRef();

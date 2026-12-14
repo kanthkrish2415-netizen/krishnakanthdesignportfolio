@@ -5,7 +5,7 @@ import station1MasImg from '../../../images/stattion1_train_station.png?v=2';
 export default function MasStation() {
   return (
     <StationIsland
-      position={[-0.6, 0.35, -1.5]}
+      position={[-0.6, 0.35, -2.5]}
       radiusX={4.4}
       radiusZ={3.6}
       imagePath={station1MasImg}

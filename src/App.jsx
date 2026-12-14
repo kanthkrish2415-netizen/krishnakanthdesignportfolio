@@ -5,6 +5,8 @@ import TicketCard from './components/TicketCard.jsx';
 import RouteBar from './components/RouteBar.jsx';
 import ShowreelModal from './components/ShowreelModal.jsx';
 import ClassicView from './components/ClassicView.jsx';
+import VertexCaseStudy from './components/VertexCaseStudy.jsx';
+import SmartChefCaseStudy from './components/SmartChefCaseStudy.jsx';
 import { PORTFOLIO_DATA } from './data/portfolioData.js';
 
 function getActiveStationIndex(progress) {
@@ -22,12 +24,15 @@ export default function App() {
   const [ticketReady, setTicketReady] = useState(false);
   const [classicMode, setClassicMode] = useState(false);
   const [showreelOpen, setShowreelOpen] = useState(false);
+  const [activeCaseStudy, setActiveCaseStudy] = useState(null);
   const [activeStationIdx, setActiveStationIdx] = useState(0);
   const [uiProgress, setUiProgress] = useState(0);
+  const [isScrolling, setIsScrolling] = useState(false);
 
   // Mutable ref read at 60 FPS inside R3F's useFrame (zero React re-render lag)
   const scrollProgressRef = useRef(0);
   const lenisRef = useRef(null);
+  const scrollStopTimerRef = useRef(null);
 
   // Minimal cream preloader fade-out + snappy 0.6s delayed ticket print reveal
   useEffect(() => {
@@ -54,6 +59,12 @@ export default function App() {
     let rafId;
     let lastUiUpdate = 0;
 
+    lenis.on('scroll', () => {
+      setIsScrolling(true);
+      if (scrollStopTimerRef.current) clearTimeout(scrollStopTimerRef.current);
+      scrollStopTimerRef.current = setTimeout(() => setIsScrolling(false), 280);
+    });
+
     function raf(time) {
       lenis.raf(time);
       const maxScroll = Math.max(
@@ -78,10 +89,21 @@ export default function App() {
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (scrollStopTimerRef.current) clearTimeout(scrollStopTimerRef.current);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, [classicMode]);
+
+  // Pause Lenis scroll when a full-screen case study or modal is open
+  useEffect(() => {
+    if (!lenisRef.current) return;
+    if (activeCaseStudy || showreelOpen) {
+      lenisRef.current.stop();
+    } else {
+      lenisRef.current.start();
+    }
+  }, [activeCaseStudy, showreelOpen]);
 
   const scrollToProgress = useCallback((targetProgress) => {
     const maxScroll = Math.max(
@@ -102,8 +124,8 @@ export default function App() {
 
   const activeStation = PORTFOLIO_DATA.stations[activeStationIdx];
   const inStationZone =
-    uiProgress >= activeStation.zone[0] - 0.02 &&
-    uiProgress <= activeStation.zone[1] + 0.03;
+    uiProgress >= activeStation.zone[0] &&
+    uiProgress <= activeStation.zone[1];
 
   return (
     <div className="relative w-full">
@@ -138,13 +160,13 @@ export default function App() {
 
         <nav className="hidden md:flex items-center gap-8 pointer-events-auto font-display text-sm font-bold tracking-widest uppercase text-[#2B2927]/85">
           <button
-            onClick={() => scrollToProgress(0.24)}
+            onClick={() => scrollToProgress(0.19)}
             className="hover:text-[#B84A39] transition-colors"
           >
             ABOUT
           </button>
           <button
-            onClick={() => scrollToProgress(0.45)}
+            onClick={() => scrollToProgress(0.36)}
             className="flex items-center gap-2 hover:text-[#B84A39] transition-colors"
           >
             <span>THE ROUTE</span>
@@ -172,7 +194,7 @@ export default function App() {
           const isVisible =
             stn.id === 'mas'
               ? uiProgress < 0.055
-              : uiProgress >= stn.zone[0] + 0.015 && uiProgress <= stn.zone[1] - 0.02;
+              : uiProgress >= stn.zone[0] && uiProgress <= stn.zone[1];
 
           return (
             <div
@@ -217,12 +239,53 @@ export default function App() {
         })}
       </div>
 
+      {/* Orchestrated Frosted Glass Handwritten Note — Synced with Each Station's Heading Fade-In / Fade-Out */}
+      <div className="fixed left-5 md:left-12 top-[48%] md:top-[50%] -translate-y-1/2 z-20 pointer-events-none select-none">
+        {PORTFOLIO_DATA.stations.map((stn) => {
+          const notesByStation = {
+            depot: 'Hey Hi, have an overview of what I can do',
+            vertex: 'Unifying enterprise workflows into one calm hub',
+            'smart-chef': 'Cooking made effortless with an AI companion',
+            showreel: '3D, motion & visual storytelling in action',
+            terminus: "Thanks for riding along — let's build together!",
+          };
+          const noteText = notesByStation[stn.id];
+          if (!noteText) return null;
+
+          const isVisible = uiProgress >= stn.zone[0] && uiProgress <= stn.zone[1];
+
+          return (
+            <div
+              key={`${stn.id}-frosted-note`}
+              aria-hidden={!isVisible}
+              style={{
+                transitionDelay: isVisible ? '180ms' : '60ms',
+                filter: isVisible ? 'blur(0px)' : 'blur(10px)',
+                opacity: isVisible ? 1 : 0,
+                transform: isVisible
+                  ? 'translateY(-50%) scale(1)'
+                  : 'translateY(calc(-50% - 8px)) scale(0.96)',
+              }}
+              className="absolute left-0 top-1/2 w-[285px] md:w-[310px] rounded-2xl bg-white/45 backdrop-blur-xl border border-white/65 shadow-[0_18px_40px_-12px_rgba(43,41,39,0.12)] px-5 py-4 transition-all duration-500 ease-out will-change-[opacity,filter,transform]"
+            >
+              <div className="flex items-start gap-3">
+                <span className="mt-2 h-6 w-1 shrink-0 rounded-full bg-[#B84A39]/75" />
+                <p className="font-handwritten text-2xl md:text-[1.75rem] font-bold leading-snug text-[#2B2927]">
+                  {noteText}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Right-Side Physical Notched Train Ticket Overlay */}
       <TicketCard
         station={activeStation}
         visible={ticketReady && inStationZone}
         onScrollToProgress={scrollToProgress}
         onOpenShowreel={() => setShowreelOpen(true)}
+        onOpenCaseStudy={(id) => setActiveCaseStudy(id)}
       />
 
       {/* Fixed Bottom 6-Node Route Progress Bar */}
@@ -237,6 +300,20 @@ export default function App() {
         isOpen={showreelOpen}
         onClose={() => setShowreelOpen(false)}
       />
+
+      {/* Redesigned Sunlit Editorial Case Studies */}
+      {activeCaseStudy === 'vertex' && (
+        <VertexCaseStudy
+          onClose={() => setActiveCaseStudy(null)}
+          onOpenSmartChef={() => setActiveCaseStudy('smart-chef')}
+        />
+      )}
+      {activeCaseStudy === 'smart-chef' && (
+        <SmartChefCaseStudy
+          onClose={() => setActiveCaseStudy(null)}
+          onOpenVertex={() => setActiveCaseStudy('vertex')}
+        />
+      )}
 
       {/* Tall Invisible Scroll Track (600vh) driven by Lenis */}
       <div className="relative z-0 h-[600vh] w-full pointer-events-none" aria-hidden="true" />

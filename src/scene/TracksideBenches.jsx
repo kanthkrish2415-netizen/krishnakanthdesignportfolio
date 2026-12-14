@@ -27,12 +27,12 @@ function FloatingCharacterSprite({ position, imagePath, imageWidth = 1.95, offse
 export default function TracksideBenches() {
   return (
     <group name="station-character-cameos">
-      {/* character1.png — Floating in the open right space beside Smart Chef Station */}
+      {/* character1.png — Larger & higher in the open right sky beside Smart Chef Station */}
       <FloatingCharacterSprite
-        position={[24.8, 1.85, -54.8]}
+        position={[24.2, 3.85, -56.5]}
         imagePath={character1Img}
-        imageWidth={1.95}
-        offsetY={0.85}
+        imageWidth={2.65}
+        offsetY={0.95}
         phase={0.5}
       />
 
@@ -45,12 +45,12 @@ export default function TracksideBenches() {
         phase={2.1}
       />
 
-      {/* charcter3.png — Behind the train so the train passes right across in front of him */}
+      {/* charcter3.png — Clearly visible waving to the left of Showreel */}
       <FloatingCharacterSprite
-        position={[-6.3, 0.15, -82.2]}
+        position={[-10.8, 2.2, -85.2]}
         imagePath={character3Img}
-        imageWidth={1.75}
-        offsetY={0.85}
+        imageWidth={2.45}
+        offsetY={0.95}
         phase={3.7}
       />
     </group>

@@ -7,6 +7,7 @@ import TrackSpline, { createChennaiTrackCurve } from './TrackSpline.jsx';
 import Train from './Train.jsx';
 import PilotCharacter from './PilotCharacter.jsx';
 import TracksideBenches from './TracksideBenches.jsx';
+import AmbientSkyProps from './AmbientSkyProps.jsx';
 import MasStation from './stations/MasStation.jsx';
 import AboutDepot from './stations/AboutDepot.jsx';
 import VertexStation from './stations/VertexStation.jsx';
@@ -184,8 +185,8 @@ function SceneContent({ scrollProgressRef }) {
       <ShowreelStation />
       <TerminusStation />
 
-      {/* Sparse Edge Clouds */}
-      <EdgeClouds />
+      {/* Sliced Clay Clouds, Balloons, Birds, Paper Planes & Mini Waterfall Islands from BG.png */}
+      <AmbientSkyProps />
     </>
   );
 }
@@ -195,10 +196,11 @@ export default function Experience({ scrollProgressRef }) {
     <div className="fixed inset-0 z-0 sky-backdrop">
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{
           antialias: true,
           alpha: true,
+          powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 0.98,
         }}

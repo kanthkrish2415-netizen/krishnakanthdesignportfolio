@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Roboto", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Roboto", system-ui, sans-serif;
+
+  --color-cream-50: #FFFBF5;
+  --color-cream-100: #F6EFE4;
+  --color-cream-200: #EBE1D1;
+
+  --color-brand-orange: #F97316;
+  --color-brand-orange-dark: #EA580C;
+  --color-brand-orange-soft: #FFF0E5;
+
+  --color-brand-green: #15803D;
+  --color-brand-green-light: #16A34A;
+  --color-brand-green-soft: #ECFDF3;
+
+  --color-ink-900: #1C1917;
+  --color-ink-600: #57534E;
+  --color-ink-400: #A8A29E;
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+  }
+
+  html, body {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Mood-reactive ambient mesh orbs */
+:root {
+  --orb-1: rgba(242, 148, 96, 0.28);
+  --orb-2: rgba(246, 196, 118, 0.26);
+  --orb-3: rgba(232, 116, 86, 0.18);
+}
+
+[data-mood="quick"] {
+  --orb-1: rgba(142, 198, 148, 0.30);
+  --orb-2: rgba(244, 214, 118, 0.26);
+  --orb-3: rgba(112, 184, 166, 0.20);
+}
+
+[data-mood="spicy"] {
+  --orb-1: rgba(235, 92, 68, 0.30);
+  --orb-2: rgba(245, 162, 74, 0.28);
+  --orb-3: rgba(212, 64, 78, 0.18);
+}
+
+[data-mood="healthy"] {
+  --orb-1: rgba(224, 166, 78, 0.30);
+  --orb-2: rgba(208, 122, 152, 0.24);
+  --orb-3: rgba(182, 128, 212, 0.18);
+}
+
+.smart-chef-ambient {
+  background-color: transparent;
+}
+
+.ambient-mesh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.mesh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  transition: background 0.9s ease;
+  will-change: transform;
+}
+
+.orb-1 {
+  width: 280px;
+  height: 280px;
+  top: -80px;
+  right: -60px;
+  background: var(--orb-1);
+}
+
+.orb-2 {
+  width: 250px;
+  height: 250px;
+  top: 170px;
+  left: -90px;
+  background: var(--orb-2);
+}
+
+.orb-3 {
+  width: 260px;
+  height: 260px;
+  bottom: -70px;
+  right: -50px;
+  background: var(--orb-3);
+}
+
+/* Hide scrollbars cleanly inside mobile viewport while keeping touch/wheel scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

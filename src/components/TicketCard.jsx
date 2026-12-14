@@ -16,6 +16,7 @@ export default function TicketCard({
   visible,
   onScrollToProgress,
   onOpenShowreel,
+  onOpenCaseStudy,
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -39,6 +40,12 @@ export default function TicketCard({
       onOpenShowreel();
     } else if (ticket.ctaAction === 'returnStart') {
       onScrollToProgress(0);
+    } else if (
+      ticket.ctaAction === 'external' &&
+      (station.id === 'vertex' || station.id === 'smart-chef') &&
+      onOpenCaseStudy
+    ) {
+      onOpenCaseStudy(station.id);
     } else if (ticket.ctaAction === 'external' && ticket.url) {
       window.open(ticket.url, '_blank', 'noopener,noreferrer');
     }

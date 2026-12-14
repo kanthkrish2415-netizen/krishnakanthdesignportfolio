@@ -8,7 +8,12 @@ export default defineConfig({
     port: 5173,
     open: false,
     watch: {
-      ignored: ['**/public/models/**', '**/images/**'],
+      ignored: [
+        '**/public/models/**',
+        '**/images/**',
+        '**/Smart chef mobile app/**',
+        '**/old portfolio/**',
+      ],
     },
   },
 });

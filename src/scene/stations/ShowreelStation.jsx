@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import StationIsland, { CLAY, ClayTree, ClayBush } from '../StationIsland.jsx';
+import station5MotionImg from '../../../images/motion (2).png';
 
 export default function ShowreelStation() {
   const reel1Ref = useRef();
@@ -21,9 +22,12 @@ export default function ShowreelStation() {
 
   return (
     <StationIsland
-      position={[-2, 1.5, -72]}
+      position={[-4.2, 1.5, -80.2]}
       radiusX={4.3}
       radiusZ={3.6}
+      imagePath={station5MotionImg}
+      imageWidth={12.2}
+      imageOffsetY={2.45}
       modelPath="/models/station-showreel.glb"
     >
       {/* Large Cinema / Motion Graphics Screen */}

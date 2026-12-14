@@ -1,15 +1,34 @@
 import React from 'react';
 import { Text } from '@react-three/drei';
 import StationIsland, { CLAY, ClayTree, ClayBush, ClayPalm } from '../StationIsland.jsx';
+import redStopImg from '../../../images/last signal.png';
+import terminusImg from '../../../images/terminus.png?v=2';
 
 export default function TerminusStation() {
   return (
-    <StationIsland
-      position={[13, 1.0, -90]}
-      radiusX={4.1}
-      radiusZ={3.5}
-      modelPath="/models/station-terminus.glb"
-    >
+    <group name="terminus-zone">
+      {/* Last Signal Snugly Beside the Final Buffer Stop (stationary, no hover/float) */}
+      <StationIsland
+        position={[-19.6, 1.15, -116.8]}
+        radiusX={2.0}
+        radiusZ={2.0}
+        imagePath={redStopImg}
+        imageWidth={2.2}
+        imageOffsetY={0.95}
+        disableHover
+        disableFloat
+      />
+
+      {/* Station 05: The Terminus — Placed on the Other (Upper-Left) Side of the Track */}
+      <StationIsland
+        position={[-28.8, 0.85, -112.6]}
+        radiusX={4.1}
+        radiusZ={3.5}
+        imagePath={terminusImg}
+        imageWidth={11.2}
+        imageOffsetY={2.05}
+        modelPath="/models/station-terminus.glb"
+      >
       {/* End-of-Line Train Buffer Stop */}
       <group position={[2.2, 0, 1.2]} rotation={[0, -0.4, 0]}>
         <mesh position={[0, 0.35, 0]} castShadow>
@@ -103,6 +122,7 @@ export default function TerminusStation() {
       <ClayPalm position={[-2.4, 0, -0.9]} scale={0.9} />
       <ClayTree position={[2.4, 0, -1.1]} scale={0.9} />
       <ClayBush position={[0.9, 0, 1.25]} scale={0.85} />
-    </StationIsland>
+      </StationIsland>
+    </group>
   );
 }

@@ -4,6 +4,7 @@ import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { IsometricSprite } from './StationIsland.jsx';
 import signal1Img from '../../images/1.png';
+import newSignalGreenImg from '../../images/new signal green.png';
 
 function FloatingProp({ children, phase = 0 }) {
   const ref = useRef();
@@ -19,43 +20,39 @@ function FloatingProp({ children, phase = 0 }) {
  * Shared asymmetric zig-zag CatmullRomCurve3 winding naturally through all 6 stations.
  */
 export function createChennaiTrackCurve() {
+  // Evenly spaced sinusoidal S-curve control points for mathematically pure, kink-free bends
   const points = [
-    // Sweep gracefully out from behind the KRISHNAKANTH headline (left third) across the front of MAS
+    // Station 00: Chennai Central (MAS) — sweeping arc around the front
     new THREE.Vector3(-15.5, 0.38, -0.8),
-    new THREE.Vector3(-9.5, 0.38, 2.2),
-    new THREE.Vector3(-3.6, 0.38, 4.0),
-    new THREE.Vector3(2.2, 0.38, 3.8),
-    new THREE.Vector3(7.2, 0.52, 0.8),
+    new THREE.Vector3(-9.5, 0.38, 2.4),
+    new THREE.Vector3(-2.5, 0.38, 4.2),
+    new THREE.Vector3(5.2, 0.48, 2.0),
 
-    // Wide, sweeping curve right toward Station 01: Pilot's Depot
-    new THREE.Vector3(9.8, 0.8, -5.8),
-    new THREE.Vector3(12.2, 0.98, -10.8),
-    new THREE.Vector3(16.4, 0.98, -11.8),
-    new THREE.Vector3(19.2, 1.08, -16.5),
+    // Smooth S-sweep right around Station 01: Pilot's Depot
+    new THREE.Vector3(11.6, 0.78, -4.4),
+    new THREE.Vector3(17.8, 0.98, -11.6),
+    new THREE.Vector3(19.2, 1.08, -19.2),
 
-    // Wide, sweeping curve left toward Station 02: Vertex
-    new THREE.Vector3(14.0, 1.38, -24.5),
-    new THREE.Vector3(4.5, 1.55, -28.8),
-    new THREE.Vector3(-3.0, 1.58, -30.2),
-    new THREE.Vector3(-7.6, 1.56, -34.8),
+    // Smooth S-sweep left around Station 02: Vertex (no pinched elbow!)
+    new THREE.Vector3(11.0, 1.32, -26.2),
+    new THREE.Vector3(-1.2, 1.54, -29.6),
+    new THREE.Vector3(-8.2, 1.56, -35.8),
+    new THREE.Vector3(-4.4, 1.48, -43.4),
 
-    // Wide, sweeping curve right toward Station 03: Smart Chef
-    new THREE.Vector3(-3.2, 1.4, -43.8),
-    new THREE.Vector3(7.0, 1.28, -47.6),
-    new THREE.Vector3(15.6, 1.28, -49.2),
-    new THREE.Vector3(20.4, 1.34, -53.8),
+    // Smooth S-sweep right around Station 03: Smart Chef
+    new THREE.Vector3(6.8, 1.32, -47.4),
+    new THREE.Vector3(17.4, 1.28, -50.0),
+    new THREE.Vector3(20.6, 1.38, -56.6),
+    new THREE.Vector3(13.2, 1.68, -64.0),
 
-    // Wide, sweeping curve left toward Station 04: Showreel
-    new THREE.Vector3(15.0, 1.65, -62.8),
-    new THREE.Vector3(5.0, 1.88, -67.0),
-    new THREE.Vector3(-2.0, 1.88, -68.2),
-    new THREE.Vector3(-6.8, 1.82, -73.2),
-
-    // Smooth final sweep into Station 05: Terminus
-    new THREE.Vector3(-0.2, 1.55, -81.8),
-    new THREE.Vector3(8.2, 1.38, -85.8),
-    new THREE.Vector3(13.2, 1.38, -86.6),
-    new THREE.Vector3(17.2, 1.38, -88.2),
+    // Smooth S-sweep left past Station 04: Showreel into Station 05: Terminus
+    new THREE.Vector3(2.2, 1.88, -67.8),
+    new THREE.Vector3(-7.8, 1.8, -73.8),
+    new THREE.Vector3(-14.6, 1.6, -82.4),
+    new THREE.Vector3(-20.4, 1.46, -92.4),
+    new THREE.Vector3(-25.2, 1.42, -102.8),
+    new THREE.Vector3(-24.6, 1.42, -110.8),
+    new THREE.Vector3(-19.2, 1.42, -115.6),
   ];
 
   return new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.5);
@@ -236,19 +233,19 @@ export default function TrackSpline({ curve }) {
       { pos: [endPt.x, endPt.y + 0.06, endPt.z], rotY: Math.atan2(endTan.x, endTan.z) + Math.PI },
     ];
 
-    // 8. Trackside signal boxes & crossing signs
-    const envTs = [0.14, 0.33, 0.53, 0.73, 0.9];
+    // 8. Trackside signal boxes (signal 2 on the right stretch parallel to Smart Chef, behind character1)
+    const envTs = [0.14, 0.33, 0.62, 0.73];
     const envProps = envTs.map((t, idx) => {
       const pos = curve.getPointAt(t);
       const tan = curve.getTangentAt(t).normalize();
       const side = new THREE.Vector3().crossVectors(tan, up).normalize();
-      // Place the 2nd signal (idx === 2, after Vertex) on the opposite side of the track
-      const dir = idx === 2 ? -1 : idx % 2 === 0 ? 1 : -1;
-      const propPos = pos.clone().addScaledVector(side, dir * 1.55);
+      const dir = idx === 2 ? 1 : idx % 2 === 0 ? 1 : -1;
+      const propPos = pos.clone().addScaledVector(side, dir * 1.18);
       return {
-        pos: [propPos.x, propPos.y - 0.15, propPos.z],
+        pos: [propPos.x, propPos.y - 0.12, propPos.z],
         type: idx % 2 === 0 ? 'signal' : 'crossing',
-        signalImage: idx === 0 ? signal1Img : './stations/signal.png',
+        signalImage:
+          idx === 0 ? signal1Img : idx === 2 ? newSignalGreenImg : './stations/signal.png',
         rotY: Math.atan2(tan.x, tan.z),
       };
     });
@@ -481,45 +478,18 @@ export default function TrackSpline({ curve }) {
         </group>
       ))}
 
-      {/* Trackside Signal Sprites & Crossing Signs */}
-      {propsAlongTrack.map((item, idx) => (
-        <group key={idx} position={item.pos} rotation={[0, item.rotY, 0]}>
-          {item.type === 'signal' ? (
-            <FloatingProp phase={idx * 1.4}>
-              <IsometricSprite
-                imagePath={item.signalImage}
-                width={2.1}
-                offsetY={0.95}
-              />
-            </FloatingProp>
-          ) : (
-            <>
-              <mesh position={[0, -0.22, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.7, 0.55, 0.45, 14]} />
-                <meshStandardMaterial color="#8C6249" {...CLAY_PROPS} />
-              </mesh>
-              <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
-                <cylinderGeometry args={[0.72, 0.72, 0.14, 14]} />
-                <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
-              </mesh>
-              <group position={[0, 0.1, 0]}>
-                <mesh position={[0, 0.7, 0]} castShadow receiveShadow>
-                  <cylinderGeometry args={[0.04, 0.04, 1.4, 10]} />
-                  <meshStandardMaterial color="#F4E9D8" {...CLAY_PROPS} />
-                </mesh>
-                <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, Math.PI / 4]} castShadow receiveShadow>
-                  <boxGeometry args={[0.56, 0.1, 0.05]} />
-                  <meshStandardMaterial color="#B84A39" {...CLAY_PROPS} />
-                </mesh>
-                <mesh position={[0, 1.22, 0.06]} rotation={[0, 0, -Math.PI / 4]} castShadow receiveShadow>
-                  <boxGeometry args={[0.56, 0.1, 0.05]} />
-                  <meshStandardMaterial color="#F6C343" {...CLAY_PROPS} />
-                </mesh>
-              </group>
-            </>
-          )}
-        </group>
-      ))}
+      {/* Trackside Signal Sprites (stationary — no floating/breathing animation) */}
+      {propsAlongTrack
+        .filter((item) => item.type === 'signal')
+        .map((item, idx) => (
+          <group key={idx} position={item.pos} rotation={[0, item.rotY, 0]}>
+            <IsometricSprite
+              imagePath={item.signalImage}
+              width={2.1}
+              offsetY={0.95}
+            />
+          </group>
+        ))}
     </group>
   );
 }
