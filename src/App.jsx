@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useProgress } from '@react-three/drei';
 import Lenis from 'lenis';
 import Experience from './scene/Experience.jsx';
 import TicketCard from './components/TicketCard.jsx';
@@ -20,6 +21,7 @@ function getActiveStationIndex(progress) {
 }
 
 export default function App() {
+  const { active: assetsLoading, progress: loadProgress } = useProgress();
   const [isLoading, setIsLoading] = useState(true);
   const [ticketReady, setTicketReady] = useState(false);
   const [classicMode, setClassicMode] = useState(false);
@@ -34,14 +36,24 @@ export default function App() {
   const lenisRef = useRef(null);
   const scrollStopTimerRef = useRef(null);
 
-  // Minimal cream preloader fade-out + snappy 0.6s delayed ticket print reveal
+  // Real asset-aware preloader: stays visible until 3D models load (with 6s safety cap)
   useEffect(() => {
-    const loaderTimer = setTimeout(() => setIsLoading(false), 1100);
-    const ticketTimer = setTimeout(() => setTicketReady(true), 1700);
-    return () => {
-      clearTimeout(loaderTimer);
-      clearTimeout(ticketTimer);
-    };
+    if (!assetsLoading && loadProgress >= 99) {
+      const doneTimer = setTimeout(() => setIsLoading(false), 350);
+      const ticketTimer = setTimeout(() => setTicketReady(true), 850);
+      return () => {
+        clearTimeout(doneTimer);
+        clearTimeout(ticketTimer);
+      };
+    }
+  }, [assetsLoading, loadProgress]);
+
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setIsLoading(false);
+      setTicketReady(true);
+    }, 6500);
+    return () => clearTimeout(safetyTimer);
   }, []);
 
   // Initialize Lenis smooth scroll when in 3D mode
@@ -141,9 +153,15 @@ export default function App() {
         <h1 className="font-display text-4xl md:text-5xl font-extrabold tracking-tight uppercase text-[#2B2927]">
           KRISHNAKANTH
         </h1>
-        <div className="mt-6 w-52 h-2 rounded-full bg-[#8C6249]/20 overflow-hidden relative">
-          <div className="h-full w-16 rounded-full bg-[#B84A39] animate-train-loader" />
+        <div className="mt-6 w-60 h-2.5 rounded-full bg-[#8C6249]/20 overflow-hidden relative">
+          <div
+            className="h-full rounded-full bg-[#B84A39] transition-all duration-300 ease-out"
+            style={{ width: `${Math.max(12, Math.round(loadProgress))}%` }}
+          />
         </div>
+        <p className="mt-3 font-mono text-[11px] font-bold tracking-[0.18em] text-[#8C6249] uppercase">
+          LOADING 3D WORLD • {Math.round(loadProgress)}%
+        </p>
       </div>
 
       {/* 3D Isometric Clay Experience Canvas */}
