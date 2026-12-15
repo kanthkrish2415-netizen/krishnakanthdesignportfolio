@@ -1,21 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
   Cpu,
   ExternalLink,
   Film,
   Play,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolioData.js';
 
 export default function ShowreelModal({ isOpen, onClose }) {
   const works = PORTFOLIO_DATA.showreelWorks;
   const [activeIdx, setActiveIdx] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
 
   const currentWork = works[activeIdx] || works[0];
 
@@ -50,27 +45,33 @@ export default function ShowreelModal({ isOpen, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Digital Explorations Screening Kiosk"
-      className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[#FFF6E5] to-[#F4E9D8] text-[#2B2927] overflow-hidden"
+      className="fixed inset-0 z-50 flex flex-col text-[#2B2927] overflow-hidden"
+      style={{
+        backgroundColor: '#FAF2E3',
+        backgroundImage:
+          'radial-gradient(circle at 18% 20%, rgba(246, 195, 67, 0.14), transparent 45%), radial-gradient(circle at 85% 80%, rgba(188, 227, 247, 0.25), transparent 50%), radial-gradient(rgba(140, 98, 73, 0.08) 1px, transparent 1px)',
+        backgroundSize: '100% 100%, 100% 100%, 22px 22px',
+      }}
     >
-      {/* Full-Screen Kiosk Top Marquee Canopy */}
-      <header className="shrink-0 bg-[#B84A39] px-5 sm:px-8 h-16 border-b-4 border-[#2B2927] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      {/* Tactile Clay Top Marquee Canopy */}
+      <header className="shrink-0 relative bg-gradient-to-r from-[#B84A39] via-[#C35341] to-[#A83F2F] px-5 sm:px-8 h-16 border-b-[3px] border-[#2B2927] shadow-[0_6px_20px_rgba(43,41,39,0.14)] flex items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
           <button
             onClick={onClose}
-            className="inline-flex items-center gap-2 rounded-full bg-[#2B2927] hover:bg-[#1a1817] text-[#FFF6E5] px-4 py-2 font-display text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 rounded-full bg-[#2B2927] hover:bg-[#1a1817] active:translate-y-0.5 text-[#FFF6E5] px-4 py-2 font-display text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-[0_3px_0_rgba(0,0,0,0.28)]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to 3D Journey</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-[#FFF6E5]/25">
-            <div className="flex items-center gap-1 bg-[#2B2927]/25 px-2 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-[#F6C343] shadow-[0_0_6px_#F6C343]" />
-              <span className="w-2 h-2 rounded-full bg-[#FFF6E5]/80" />
-              <span className="w-2 h-2 rounded-full bg-[#F6C343] shadow-[0_0_6px_#F6C343]" />
+          <div className="hidden md:flex items-center gap-3 pl-3 border-l border-[#FFF6E5]/25">
+            <div className="flex items-center gap-1.5 bg-[#2B2927]/30 px-2.5 py-1.5 rounded-full border border-white/10">
+              <span className="w-2 h-2 rounded-full bg-[#F6C343] shadow-[0_0_8px_#F6C343]" />
+              <span className="w-2 h-2 rounded-full bg-[#FFF6E5]/85" />
+              <span className="w-2 h-2 rounded-full bg-[#F6C343] shadow-[0_0_8px_#F6C343]" />
             </div>
             <div>
-              <p className="font-mono text-[9px] font-bold tracking-[0.2em] text-[#F6C343] uppercase leading-none">
+              <p className="font-mono text-[9px] font-bold tracking-[0.22em] text-[#F6C343] uppercase leading-none">
                 STATION 04 // SCREENING KIOSK
               </p>
               <h2 className="font-display text-xl font-extrabold uppercase tracking-wide text-[#FFF6E5] leading-none mt-0.5">
@@ -80,16 +81,19 @@ export default function ShowreelModal({ isOpen, onClose }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <span className="hidden sm:inline-block font-mono text-[11px] font-bold text-[#FFF6E5]/85">
-            CH 0{activeIdx + 1} / 0{works.length}
-          </span>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#2B2927]/25 border border-white/15 px-3 py-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#F6C343] animate-pulse" />
+            <span className="font-mono text-[11px] font-bold text-[#FFF6E5] tracking-wider">
+              CH 0{activeIdx + 1} / 0{works.length}
+            </span>
+          </div>
           {currentWork.demoUrl && (
             <a
               href={currentWork.demoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F6C343] hover:bg-[#eab32b] text-[#2B2927] px-4 py-2 font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F6C343] hover:bg-[#eab32b] active:translate-y-0.5 text-[#2B2927] px-4 py-2 font-display text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-all shadow-[0_3px_0_#2B2927]"
             >
               <span>Open in New Tab</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -98,26 +102,33 @@ export default function ShowreelModal({ isOpen, onClose }) {
         </div>
       </header>
 
-      {/* Main Full-Screen Kiosk Body */}
+      {/* Main Full-Screen Kiosk Console */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-6 overflow-y-auto lg:overflow-hidden">
-        {/* LEFT (75%): Large Cinema Monitor + Details Strip */}
-        <div className="lg:col-span-9 flex flex-col gap-3.5 min-h-0">
-          <div className="flex-1 min-h-[380px] rounded-3xl bg-[#2B2927] p-3 sm:p-4 shadow-xl border-2 border-[#8C6249]/30 flex flex-col">
-            {/* Monitor Status Strip */}
-            <div className="shrink-0 flex items-center justify-between px-2 pb-2.5">
+        {/* LEFT (75%): Sculpted Clay Cinema Monitor + Exhibit Placard */}
+        <div className="lg:col-span-9 flex flex-col gap-4 min-h-0">
+          {/* Sculpted 3D Clay Monitor Housing */}
+          <div className="flex-1 min-h-[380px] relative rounded-[2rem] bg-gradient-to-b from-[#2E2B28] to-[#1F1D1B] p-3.5 sm:p-4 shadow-[0_24px_55px_rgba(43,41,39,0.22),inset_0_1px_0_rgba(255,255,255,0.12)] border-[3px] border-[#1A1816] flex flex-col">
+            {/* Subtle Corner Brass Screws */}
+            <span className="hidden sm:block pointer-events-none absolute top-3 left-3 w-1.5 h-1.5 rounded-full bg-[#8C6249]/50" />
+            <span className="hidden sm:block pointer-events-none absolute top-3 right-3 w-1.5 h-1.5 rounded-full bg-[#8C6249]/50" />
+            <span className="hidden sm:block pointer-events-none absolute bottom-2.5 left-3 w-1.5 h-1.5 rounded-full bg-[#8C6249]/50" />
+            <span className="hidden sm:block pointer-events-none absolute bottom-2.5 right-3 w-1.5 h-1.5 rounded-full bg-[#8C6249]/50" />
+
+            {/* Monitor Top Status Strip */}
+            <div className="shrink-0 flex items-center justify-between px-3 pb-2.5">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#FFF6E5]/85">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFF6E5]/85">
                   {currentWork.demoUrl ? 'LIVE INTERACTIVE DEMO' : 'NOW SCREENING'} • CH 0{activeIdx + 1}
                 </span>
               </div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#F6C343]">
+              <span className="rounded-full bg-white/10 border border-white/10 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#F6C343]">
                 {currentWork.badge}
               </span>
             </div>
 
-            {/* Full-Size Viewport (Live AI Demo, 2x2 Documentary Grid, OR Single Video) */}
-            <div className="flex-1 min-h-0 overflow-hidden rounded-2xl bg-black relative ring-1 ring-white/10">
+            {/* Recessed Screen Viewport */}
+            <div className="flex-1 min-h-0 overflow-hidden rounded-[1.35rem] bg-black relative ring-2 ring-black shadow-[inset_0_4px_18px_rgba(0,0,0,0.85)]">
               {currentWork.demoUrl ? (
                 <iframe
                   key={currentWork.demoUrl}
@@ -126,11 +137,11 @@ export default function ShowreelModal({ isOpen, onClose }) {
                   className="w-full h-full border-0 bg-white"
                 />
               ) : currentWork.videoGrid ? (
-                <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-2 p-2 bg-[#161413]">
+                <div className="w-full h-full grid grid-cols-2 grid-rows-2 gap-2.5 p-2.5 bg-[#141211]">
                   {currentWork.videoGrid.map((clip) => (
                     <div
                       key={clip.url}
-                      className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10"
+                      className="relative overflow-hidden rounded-xl bg-black ring-1 ring-white/10 shadow-inner"
                     >
                       <video
                         src={clip.url}
@@ -151,7 +162,6 @@ export default function ShowreelModal({ isOpen, onClose }) {
                   controls
                   autoPlay
                   loop
-                  muted={isMuted}
                   playsInline
                   className="w-full h-full object-contain bg-black"
                 />
@@ -159,21 +169,24 @@ export default function ShowreelModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* Compact Screening Info Bar */}
-          <div className="shrink-0 rounded-2xl bg-[#FFFDF9] border border-[#8C6249]/20 px-5 py-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase text-[#2B2927] leading-tight">
-                {currentWork.title}
-              </h3>
-              <p className="text-xs sm:text-sm text-[#2B2927]/75 mt-0.5 line-clamp-2">
-                {currentWork.description}
-              </p>
+          {/* Museum-Style Printed Exhibit Placard */}
+          <div className="shrink-0 rounded-2xl bg-[#FFFDF9] border-2 border-[#8C6249]/20 px-5 py-3.5 shadow-[0_8px_24px_rgba(140,98,73,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <span className="mt-1 h-9 w-1.5 shrink-0 rounded-full bg-[#B84A39]" />
+              <div className="min-w-0">
+                <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase text-[#2B2927] leading-tight tracking-wide">
+                  {currentWork.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#2B2927]/75 mt-0.5 line-clamp-2">
+                  {currentWork.description}
+                </p>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5 shrink-0">
+            <div className="flex flex-wrap gap-1.5 shrink-0 pl-5 sm:pl-0">
               {currentWork.tools.map((tool) => (
                 <span
                   key={tool}
-                  className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F4E9D8] text-[#2B2927] border border-[#8C6249]/15"
+                  className="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-[#F4E9D8] text-[#2B2927] border border-[#8C6249]/20 shadow-[0_1px_0_rgba(140,98,73,0.15)]"
                 >
                   {tool}
                 </span>
@@ -182,16 +195,16 @@ export default function ShowreelModal({ isOpen, onClose }) {
           </div>
         </div>
 
-        {/* RIGHT (25%): Always-Visible All-Access Cartridge Deck (Motion & 3D first, AI Lab below) */}
-        <aside className="lg:col-span-3 flex flex-col gap-4 overflow-y-auto pr-1">
+        {/* RIGHT (25%): Recessed Tactile Clay Cartridge Rack */}
+        <aside className="lg:col-span-3 rounded-[1.75rem] bg-[#EFE3CE]/75 border-2 border-[#8C6249]/20 shadow-[inset_0_3px_12px_rgba(140,98,73,0.12)] p-3.5 flex flex-col gap-4 overflow-y-auto">
           {/* MOTION & 3D SECTION */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
+            <div className="flex items-center justify-between px-1.5">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#8C6249]">
-                <Film className="w-3.5 h-3.5" />
+                <Film className="w-3.5 h-3.5 text-[#B84A39]" />
                 <span>Motion &amp; 3D Reels</span>
               </span>
-              <span className="font-mono text-[9px] font-bold text-[#8C6249]">
+              <span className="font-mono text-[9px] font-bold text-[#8C6249]/80">
                 {motionWorks.length} Reels
               </span>
             </div>
@@ -206,11 +219,15 @@ export default function ShowreelModal({ isOpen, onClose }) {
                     className={`w-full text-left rounded-2xl p-3 border-2 transition-all flex items-center justify-between gap-2.5 ${
                       isSelected
                         ? 'bg-[#F6C343] border-[#2B2927] shadow-[0_4px_0_#2B2927] -translate-y-0.5'
-                        : 'bg-[#FFFDF9] border-[#8C6249]/20 hover:border-[#B84A39] hover:bg-[#FFF8EE]'
+                        : 'bg-[#FFFDF9] border-[#8C6249]/20 hover:border-[#B84A39] hover:-translate-y-0.5 hover:shadow-sm'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#8C6249]">
+                      <p
+                        className={`font-mono text-[9px] font-bold uppercase tracking-widest ${
+                          isSelected ? 'text-[#2B2927]/75' : 'text-[#8C6249]'
+                        }`}
+                      >
                         {work.badge}
                       </p>
                       <p className="font-display text-base font-extrabold uppercase text-[#2B2927] truncate leading-tight mt-0.5">
@@ -218,7 +235,7 @@ export default function ShowreelModal({ isOpen, onClose }) {
                       </p>
                     </div>
                     <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
                           ? 'bg-[#2B2927] text-[#F6C343]'
                           : 'bg-[#F4E9D8] text-[#2B2927]/70'
@@ -232,9 +249,12 @@ export default function ShowreelModal({ isOpen, onClose }) {
             </div>
           </div>
 
-          {/* AI LAB SECTION — At Bottom After Motion Reels */}
+          {/* Subtle Tactile Divider */}
+          <div className="h-[1px] w-full bg-[#8C6249]/20" />
+
+          {/* AI LAB SECTION */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
+            <div className="flex items-center justify-between px-1.5">
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-[#B84A39]">
                 <Cpu className="w-3.5 h-3.5" />
                 <span>AI + Interactive Lab</span>
@@ -251,11 +271,15 @@ export default function ShowreelModal({ isOpen, onClose }) {
                     className={`w-full text-left rounded-2xl p-3 border-2 transition-all flex items-center justify-between gap-2.5 ${
                       isSelected
                         ? 'bg-[#F6C343] border-[#2B2927] shadow-[0_4px_0_#2B2927] -translate-y-0.5'
-                        : 'bg-[#FFFDF9] border-[#B84A39]/30 hover:border-[#B84A39] hover:bg-[#FFF8EE]'
+                        : 'bg-[#FFFDF9] border-[#B84A39]/30 hover:border-[#B84A39] hover:-translate-y-0.5 hover:shadow-sm'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#B84A39]">
+                      <p
+                        className={`font-mono text-[9px] font-bold uppercase tracking-widest ${
+                          isSelected ? 'text-[#2B2927]/75' : 'text-[#B84A39]'
+                        }`}
+                      >
                         {work.badge}
                       </p>
                       <p className="font-display text-base font-extrabold uppercase text-[#2B2927] truncate leading-tight mt-0.5">
@@ -263,7 +287,7 @@ export default function ShowreelModal({ isOpen, onClose }) {
                       </p>
                     </div>
                     <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                         isSelected
                           ? 'bg-[#2B2927] text-[#F6C343]'
                           : 'bg-[#B84A39]/15 text-[#B84A39]'
