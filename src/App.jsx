@@ -70,12 +70,7 @@ export default function App() {
 
     let rafId;
     let lastUiUpdate = 0;
-
-    lenis.on('scroll', () => {
-      setIsScrolling(true);
-      if (scrollStopTimerRef.current) clearTimeout(scrollStopTimerRef.current);
-      scrollStopTimerRef.current = setTimeout(() => setIsScrolling(false), 280);
-    });
+    let lastReportedP = -1;
 
     function raf(time) {
       lenis.raf(time);
@@ -86,9 +81,10 @@ export default function App() {
       const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       scrollProgressRef.current = p;
 
-      // Update lightweight UI state at ~20Hz so RouteBar & active station stay crisp
-      if (time - lastUiUpdate > 50) {
+      // Update lightweight UI state only when progress meaningfully changes (~15Hz max)
+      if (time - lastUiUpdate > 65 && Math.abs(p - lastReportedP) > 0.003) {
         lastUiUpdate = time;
+        lastReportedP = p;
         setUiProgress(p);
         const nextIdx = getActiveStationIndex(p);
         setActiveStationIdx((prev) => (prev !== nextIdx ? nextIdx : prev));
@@ -228,14 +224,13 @@ export default function App() {
                   <span
                     key={idx}
                     style={{
-                      transitionDelay: `${idx * 32}ms`,
-                      filter: isVisible ? 'blur(0px)' : 'blur(12px)',
+                      transitionDelay: `${idx * 24}ms`,
                       opacity: isVisible ? 1 : 0,
                       transform: isVisible
-                        ? 'translateY(0px) scale(1)'
-                        : 'translateY(-10px) scale(0.93)',
+                        ? 'translate3d(0, 0, 0)'
+                        : 'translate3d(0, -10px, 0)',
                     }}
-                    className="inline-block transition-all duration-500 ease-out will-change-[opacity,filter,transform]"
+                    className="inline-block transition-[opacity,transform] duration-400 ease-out"
                   >
                     {char === ' ' ? '\u00A0' : char}
                   </span>
@@ -243,12 +238,11 @@ export default function App() {
               </h2>
               <p
                 style={{
-                  transitionDelay: isVisible ? '220ms' : '120ms',
-                  filter: isVisible ? 'blur(0px)' : 'blur(8px)',
+                  transitionDelay: isVisible ? '180ms' : '80ms',
                   opacity: isVisible ? 1 : 0,
-                  transform: isVisible ? 'translateY(0px)' : 'translateY(-6px)',
+                  transform: isVisible ? 'translate3d(0, 0, 0)' : 'translate3d(0, -6px, 0)',
                 }}
-                className="mt-2 font-display text-base sm:text-xl md:text-2xl font-bold uppercase tracking-[0.08em] text-[#2B2927]/85 transition-all duration-500 ease-out"
+                className="mt-2 font-display text-base sm:text-xl md:text-2xl font-bold uppercase tracking-[0.08em] text-[#2B2927]/85 transition-[opacity,transform] duration-400 ease-out"
               >
                 {stn.subtitle}
               </p>

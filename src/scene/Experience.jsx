@@ -155,13 +155,13 @@ function SceneContent({ scrollProgressRef }) {
         intensity={1.38}
         color="#FFEAD0"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-35}
         shadow-camera-right={35}
         shadow-camera-top={35}
         shadow-camera-bottom={-110}
         shadow-bias={-0.0005}
-        shadow-radius={4}
+        shadow-radius={2}
       />
       <directionalLight position={[-18, 14, -10]} intensity={0.32} color="#CBE9FA" />
 
@@ -191,12 +191,12 @@ function SceneContent({ scrollProgressRef }) {
   );
 }
 
-export default function Experience({ scrollProgressRef }) {
+const Experience = React.memo(function Experience({ scrollProgressRef }) {
   return (
     <div className="fixed inset-0 z-0 sky-backdrop">
       <Canvas
         shadows
-        dpr={[1, 1.5]}
+        dpr={[1, 1.25]}
         gl={{
           antialias: true,
           alpha: true,
@@ -209,4 +209,6 @@ export default function Experience({ scrollProgressRef }) {
       </Canvas>
     </div>
   );
-}
+});
+
+export default Experience;
